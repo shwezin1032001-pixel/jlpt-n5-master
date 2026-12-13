@@ -1,0 +1,3024 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="JLPT N5 Master">
+    <title>JLPT N5 Master – Created by Ei Shwe Zin</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Noto Sans Myanmar, Padauk, Noto Sans JP & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+Myanmar:wght@400;600;700&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            800: '#0f2942',
+                            900: '#0f172a',
+                        },
+                        teal: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans Myanmar"', 'Padauk', 'Inter', 'sans-serif'],
+                        jp: ['"Noto Sans JP"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100dvh;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-family: 'Noto Sans Myanmar', 'Padauk', 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        .font-jp {
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+
+        /* Explicit 5-column Gojūon grid for guaranteed visibility on mobile */
+        .gojuon-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 0.45rem;
+        }
+
+        @media (min-width: 640px) {
+            .gojuon-grid {
+                gap: 0.75rem;
+            }
+        }
+
+        /* Hide horizontal pill scrollbars */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Handwriting canvas crosshair guidelines */
+        #drawing-canvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+        .kanji-grid-bg {
+            background-image: 
+                linear-gradient(to right, transparent 49.5%, #cbd5e1 49.5%, #cbd5e1 50.5%, transparent 50.5%),
+                linear-gradient(to bottom, transparent 49.5%, #cbd5e1 49.5%, #cbd5e1 50.5%, transparent 50.5%);
+        }
+
+        /* Microphone pulsing ring animation */
+        @keyframes micPulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 18px rgba(225, 29, 72, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+        }
+        .mic-listening-pulse {
+            animation: micPulse 1.4s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900">
+
+    <!-- ===================================================================== -->
+    <!-- TOP STICKY HEADER WITH BRANDING, STREAK & GLOBAL TTS AUDIO CONTROLS   -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-30 bg-navy-900 text-white shadow-md">
+        <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+            <!-- Brand & Creator Credit -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center font-jp font-bold text-xl shrink-0 border border-teal-400/40 shadow-inner">
+                    あ
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <h1 class="font-bold text-sm sm:text-base leading-tight truncate">JLPT N5 Master</h1>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-600/30 border border-teal-400/50 text-teal-200 whitespace-nowrap">
+                            Created by Ei Shwe Zin
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2 mt-0.5 text-[11px] text-slate-300">
+                        <span id="header-streak-badge" class="font-bold text-amber-300">🔥 1 Day Streak</span>
+                        <span>•</span>
+                        <span class="truncate">Minna 1–25 + Kanji + Mic</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Global Audio Speed, Stop & Unlock Controls -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="speed-toggle-btn" onclick="toggleSpeechRate()" class="px-2 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-[11px] font-bold border border-slate-700 text-teal-300" title="အသံနှုန်းပြောင်းရန်">
+                    1.0x
+                </button>
+                <button onclick="stopAudio()" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-600 active:scale-95 text-xs font-bold border border-slate-700 text-white" title="အသံရပ်ရန်">
+                    ⏹️
+                </button>
+                <button id="audio-test-btn" onclick="unlockAndTestAudio()" class="flex items-center gap-1 bg-teal-600 hover:bg-teal-500 active:scale-95 text-[11px] font-bold px-2.5 py-2 rounded-xl shadow-xs">
+                    <span>🔊</span>
+                    <span id="audio-status-text">အသံ</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- TTS / Mic Notification Toast Banner -->
+        <div id="tts-banner" class="hidden bg-amber-50 text-amber-950 border-b border-amber-200 px-4 py-2 text-xs">
+            <div class="max-w-3xl mx-auto flex items-start justify-between gap-2">
+                <p id="tts-banner-msg" class="leading-relaxed"></p>
+                <button onclick="document.getElementById('tts-banner').classList.add('hidden')" class="font-bold px-2 py-0.5 text-amber-800">✕</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN SCROLLABLE WORKSPACE (Generous bottom padding for 6-tab bar)     -->
+    <!-- ===================================================================== -->
+    <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-3 pb-36 space-y-4">
+
+        <!-- ================================================================= -->
+        <!-- SECTION 1: အက္ခရာ (46 HIRAGANA, 46 KATAKANA & ADVANCED KANA)       -->
+        <!-- ================================================================= -->
+        <section id="tab-kana" class="tab-section space-y-3.5">
+            <!-- Sub-navigation Pills -->
+            <div class="bg-white p-1.5 rounded-2xl shadow-xs border border-slate-200 grid grid-cols-3 gap-1">
+                <button id="btn-hiragana" onclick="switchKanaType('hiragana')" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all bg-teal-600 text-white shadow-xs">
+                    ဟိရဂန (၄၆)
+                </button>
+                <button id="btn-katakana" onclick="switchKanaType('katakana')" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all text-slate-600 hover:bg-slate-100">
+                    ခတခန (၄၆)
+                </button>
+                <button id="btn-advanced" onclick="switchKanaType('advanced')" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all text-slate-600 hover:bg-slate-100">
+                    အသံပြောင်း/အသေး
+                </button>
+            </div>
+
+            <!-- Basic 46 Kana View -->
+            <div id="basic-kana-view" class="space-y-3.5">
+                <!-- Selected Character Detail Card -->
+                <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-xs border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div id="detail-char" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-teal-50 border-2 border-teal-600 flex items-center justify-center font-jp font-bold text-4xl sm:text-5xl text-navy-900 shrink-0">
+                                あ
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span id="detail-myanmar" class="text-xl sm:text-2xl font-bold text-teal-700">အ</span>
+                                    <span id="detail-romaji" class="text-xs font-bold uppercase px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">a</span>
+                                </div>
+                                <p id="detail-hint" class="text-xs sm:text-sm text-slate-600 mt-1 leading-snug">
+                                    💡 မှတ်နည်း: ပန်းသီးပုံစံ အက္ခရာ "အ"
+                                </p>
+                            </div>
+                        </div>
+                        <button id="kana-bookmark-btn" onclick="toggleBookmarkCurrentKana()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-lg active:scale-95 shrink-0" title="မှတ်သားရန်">
+                            ☆
+                        </button>
+                    </div>
+
+                    <!-- Action Buttons: Listen, Mic Check, Handwriting Pad -->
+                    <div class="grid grid-cols-3 gap-2 pt-1 border-t border-slate-100">
+                        <button onclick="speakCurrentKana()" class="py-2.5 px-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white active:scale-95 transition-all flex items-center justify-center gap-1 text-xs font-bold">
+                            <span>🔊</span>
+                            <span>နားထောင်</span>
+                        </button>
+                        <button onclick="openCurrentKanaMicCheck()" class="py-2.5 px-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white active:scale-95 transition-all flex items-center justify-center gap-1 text-xs font-bold">
+                            <span>🎤</span>
+                            <span>အသံထွက်စမ်း</span>
+                        </button>
+                        <button onclick="openCurrentKanaInPad()" class="py-2.5 px-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white active:scale-95 transition-all flex items-center justify-center gap-1 text-xs font-bold">
+                            <span>✍️</span>
+                            <span>ရေးကျင့်</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid Header -->
+                <div class="flex items-center justify-between px-1 text-xs">
+                    <span class="text-slate-600">စာလုံးကို နှိပ်၍ အသံနားထောင်ပါ</span>
+                    <span class="font-bold text-teal-700">၅ လုံးတစ်တန်း (Gojūon)</span>
+                </div>
+
+                <!-- 5-Column Gojūon Grid -->
+                <div id="kana-grid" class="gojuon-grid"></div>
+            </div>
+
+            <!-- Advanced Kana View -->
+            <div id="advanced-kana-view" class="hidden space-y-3.5">
+                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <button onclick="renderAdvancedKana('dakuten', this)" class="adv-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-navy-900 text-white shadow-xs">
+                        ၁။ အစက် & အဝိုင်း (゛/゜)
+                    </button>
+                    <button onclick="renderAdvancedKana('yoon', this)" class="adv-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200">
+                        ၂။ စာလုံးအသေးတွဲ (ゃゅょ)
+                    </button>
+                    <button onclick="renderAdvancedKana('sokuon', this)" class="adv-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200">
+                        ၃။ အသံဆောင့် (っ အသေး)
+                    </button>
+                    <button onclick="renderAdvancedKana('choon', this)" class="adv-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200">
+                        ၄။ အသံရှည်ဆွဲခြင်း (ー)
+                    </button>
+                </div>
+                <div id="advanced-kana-content" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SECTION 2: N5 KANJI MASTER (30 ESSENTIAL KANJI + FURIGANA TOGGLE) -->
+        <!-- ================================================================= -->
+        <section id="tab-kanji" class="tab-section hidden space-y-3.5">
+            <!-- Header & Furigana Toggle -->
+            <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200 flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="font-bold text-sm sm:text-base text-navy-900">N5 အခြေခံ Kanji (၃၀)</h2>
+                    <p class="text-xs text-slate-500">ရုပ်ပုံတွဲမှတ်နည်း + Kun/On မြန်မာအသံထွက်</p>
+                </div>
+                <button id="kanji-furigana-btn" onclick="toggleFurigana()" class="px-3 py-2 rounded-xl bg-teal-50 border border-teal-300 text-teal-800 font-bold text-xs flex items-center gap-1.5 active:scale-95 transition-all shrink-0">
+                    <span class="furigana-icon">👁️</span>
+                    <span class="furigana-label">Furigana: ဖွင့်</span>
+                </button>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button onclick="filterKanji('all', this)" class="kanji-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-navy-900 text-white shadow-xs">
+                    အားလုံး (၃၀)
+                </button>
+                <button onclick="filterKanji('numbers', this)" class="kanji-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200">
+                    ဂဏန်းများ
+                </button>
+                <button onclick="filterKanji('nature', this)" class="kanji-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200">
+                    သဘာဝတရား
+                </button>
+                <button onclick="filterKanji('time', this)" class="kanji-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200">
+                    နေ့ရက်/အချိန်
+                </button>
+                <button onclick="filterKanji('people', this)" class="kanji-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200">
+                    လူ/ခန္ဓာကိုယ်
+                </button>
+                <button onclick="filterKanji('directions', this)" class="kanji-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200">
+                    အရွယ်/လားရာ
+                </button>
+                <button onclick="filterKanji('verbs', this)" class="kanji-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200">
+                    နေ့စဉ်ကြိယာ
+                </button>
+            </div>
+
+            <!-- Kanji Cards Container -->
+            <div id="kanji-container" class="space-y-3"></div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SECTION 3: လက်ရေးကျင့် (INTERACTIVE HANDWRITING PAD)              -->
+        <!-- ================================================================= -->
+        <section id="tab-write" class="tab-section hidden space-y-3.5">
+            <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 space-y-3.5">
+                <!-- Selector & Navigation -->
+                <div class="flex items-center justify-between gap-1.5">
+                    <button onclick="prevWriteChar()" class="px-2.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-navy-900 font-bold text-xs shrink-0">
+                        ◀ ရှေ့
+                    </button>
+
+                    <div class="flex-1 flex items-center justify-center gap-1.5 min-w-0">
+                        <select id="write-char-select" onchange="selectWriteCharFromDropdown(this.value)" class="bg-slate-50 border border-slate-300 text-navy-900 text-xs sm:text-sm font-bold rounded-xl px-2 py-2.5 focus:outline-none focus:border-teal-600 w-full truncate">
+                        </select>
+                        <button onclick="speakWriteChar()" class="p-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white active:scale-95 shrink-0" title="အသံနားထောင်ရန်">
+                            🔊
+                        </button>
+                        <button onclick="openWriteCharMicCheck()" class="p-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white active:scale-95 shrink-0" title="အသံထွက်စမ်းရန်">
+                            🎤
+                        </button>
+                    </div>
+
+                    <button onclick="nextWriteChar()" class="px-2.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-navy-900 font-bold text-xs shrink-0">
+                        နောက် ▶
+                    </button>
+                </div>
+
+                <!-- Info & Watermark Guide Toggle -->
+                <div class="bg-teal-50 border border-teal-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs sm:text-sm">
+                    <div class="truncate">
+                        <span class="text-slate-600">အသံထွက်: </span>
+                        <strong id="write-myanmar-label" class="text-teal-800">အ (a)</strong>
+                    </div>
+                    <label class="flex items-center gap-1.5 cursor-pointer select-none text-slate-800 font-semibold shrink-0">
+                        <input type="checkbox" id="toggle-watermark" checked onchange="redrawCanvas()" class="w-4 h-4 accent-teal-600 rounded">
+                        <span>နမူနာပုံရိပ်</span>
+                    </label>
+                </div>
+
+                <!-- HTML5 Canvas -->
+                <div class="relative w-full max-w-[320px] aspect-square mx-auto rounded-2xl border-2 border-slate-300 bg-white kanji-grid-bg overflow-hidden shadow-inner">
+                    <div id="watermark-guide" class="absolute inset-0 flex items-center justify-center pointer-events-none select-none font-jp font-bold text-[185px] text-slate-200 leading-none">
+                        あ
+                    </div>
+                    <canvas id="drawing-canvas" class="relative z-10 w-full h-full block"></canvas>
+                </div>
+
+                <!-- Brush Colors, Size & Undo/Clear -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl">
+                            <button onclick="setBrushColor('#0f172a', this)" class="color-btn w-6 h-6 rounded-full bg-navy-900 ring-2 ring-offset-2 ring-teal-600 transition-all" aria-label="အနက်ရောင်"></button>
+                            <button onclick="setBrushColor('#0d9488', this)" class="color-btn w-6 h-6 rounded-full bg-teal-600 transition-all" aria-label="စိမ်းပြာရောင်"></button>
+                            <button onclick="setBrushColor('#dc2626', this)" class="color-btn w-6 h-6 rounded-full bg-red-600 transition-all" aria-label="အနီရောင်"></button>
+                        </div>
+                        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                            <button onclick="setBrushSize(6, this)" class="size-btn px-2 py-1 rounded-lg text-slate-600">သေး</button>
+                            <button onclick="setBrushSize(10, this)" class="size-btn px-2 py-1 rounded-lg bg-white text-navy-900 shadow-2xs">လတ်</button>
+                            <button onclick="setBrushSize(15, this)" class="size-btn px-2 py-1 rounded-lg text-slate-600">ကြီး</button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button onclick="undoStroke()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-bold text-xs flex items-center gap-1">
+                            <span>↩️</span> နောက်ပြန်
+                        </button>
+                        <button onclick="clearCanvas()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-700 border border-rose-200 font-bold text-xs flex items-center gap-1">
+                            <span>🗑️</span> အကုန်ဖျက်
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SECTION 4: MINNA NO NIHONGO N5 GRAMMAR (LESSONS 1-25 + SURVIVAL)  -->
+        <!-- ================================================================= -->
+        <section id="tab-lessons" class="tab-section hidden space-y-3.5">
+            <!-- Header & Furigana Toggle -->
+            <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200 flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="font-bold text-sm sm:text-base text-navy-900">Minna no Nihongo N5 သဒ္ဒါ (၁–၂၅)</h2>
+                    <p class="text-xs text-slate-500">shoni N5 note + လက်တွေ့သုံး စကားပြောများ</p>
+                </div>
+                <button onclick="toggleFurigana()" class="px-3 py-2 rounded-xl bg-teal-50 border border-teal-300 text-teal-800 font-bold text-xs flex items-center gap-1.5 active:scale-95 transition-all shrink-0">
+                    <span class="furigana-icon">👁️</span>
+                    <span class="furigana-label">Furigana: ဖွင့်</span>
+                </button>
+            </div>
+
+            <!-- Lesson Group Filter Pills -->
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button onclick="filterLessons('all', this)" class="lesson-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-navy-900 text-white shadow-xs">
+                    အားလုံး (All)
+                </button>
+                <button onclick="filterLessons('1-5', this)" class="lesson-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200">
+                    အခန်း (၁–၅)
+                </button>
+                <button onclick="filterLessons('6-10', this)" class="lesson-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200">
+                    အခန်း (၆–၁၀)
+                </button>
+                <button onclick="filterLessons('11-15', this)" class="lesson-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200">
+                    အခန်း (၁၁–၁၅)
+                </button>
+                <button onclick="filterLessons('16-20', this)" class="lesson-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200">
+                    အခန်း (၁၆–၂၀)
+                </button>
+                <button onclick="filterLessons('21-25', this)" class="lesson-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200">
+                    အခန်း (၂၁–၂၅)
+                </button>
+                <button onclick="filterLessons('survival', this)" class="lesson-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-teal-50 text-teal-800 border border-teal-300">
+                    🇯🇵 လက်တွေ့သုံး စကားပြော
+                </button>
+            </div>
+
+            <!-- 4-Layer Grammar Cards Container -->
+            <div id="lessons-container" class="space-y-3"></div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SECTION 5: READING & LISTENING COMPREHENSION                      -->
+        <!-- ================================================================= -->
+        <section id="tab-readlisten" class="tab-section hidden space-y-3.5">
+            <!-- Sub-mode Pills -->
+            <div class="bg-white p-1.5 rounded-2xl shadow-xs border border-slate-200 grid grid-cols-2 gap-1.5">
+                <button id="rl-btn-read" onclick="switchRLMode('read')" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all bg-teal-600 text-white shadow-xs">
+                    📖 N5 စာဖတ်လေ့ကျင့်ခန်း (Reading)
+                </button>
+                <button id="rl-btn-listen" onclick="switchRLMode('listen')" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all text-slate-600 hover:bg-slate-100">
+                    🎧 နားထောင်စွမ်းရည် (Listening)
+                </button>
+            </div>
+
+            <!-- Reading Comprehension View -->
+            <div id="rl-read-view" class="space-y-3.5">
+                <div class="bg-white rounded-2xl p-3 shadow-xs border border-slate-200 flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-navy-900">စာပိုဒ်တို ဖတ်ရှုခြင်းနှင့် မေးခွန်းများ</span>
+                    <button onclick="toggleFurigana()" class="px-3 py-1.5 rounded-xl bg-teal-50 border border-teal-300 text-teal-800 font-bold text-xs flex items-center gap-1">
+                        <span class="furigana-icon">👁️</span>
+                        <span class="furigana-label">Furigana: ဖွင့်</span>
+                    </button>
+                </div>
+                <div id="reading-container" class="space-y-3.5"></div>
+            </div>
+
+            <!-- Listening Dialogue View -->
+            <div id="rl-listen-view" class="hidden space-y-3.5">
+                <div class="bg-teal-50 border border-teal-200 rounded-2xl p-3.5 text-xs sm:text-sm text-teal-950 leading-relaxed">
+                    🎧 <strong>နားထောင်စွမ်းရည် လေ့ကျင့်နည်း:</strong> အသံဖွင့်ခလုတ်ကို နှိပ်ပြီး ဂျပန်စကားပြောကို နားထောင်ပါ။ ထို့နောက် အောက်ပါမေးခွန်း၏ အဖြေမှန်ကို ရွေးချယ်ပါ။ (စာသားပြန်ကြည့်လိုပါက <em>စာသားကြည့်ရန်</em> ခလုတ်ကို နှိပ်နိုင်ပါသည်။)
+                </div>
+                <div id="listening-container" class="space-y-3.5"></div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SECTION 6: EXAM & REVIEW (QUIZ, SPEAKING, MOCK EXAM, MISTAKES)    -->
+        <!-- ================================================================= -->
+        <section id="tab-quiz" class="tab-section hidden space-y-3.5">
+            <!-- Score & Streak Dashboard -->
+            <div class="bg-navy-900 text-white rounded-2xl p-4 shadow-xs flex items-center justify-between gap-2">
+                <div>
+                    <p class="text-xs text-slate-300">သင်၏ စုစုပေါင်းရမှတ် & လေ့လာမှုမှတ်တမ်း</p>
+                    <div class="flex items-baseline gap-2 mt-0.5 flex-wrap">
+                        <span id="quiz-total-score" class="text-2xl font-bold text-teal-400">0</span>
+                        <span class="text-xs text-slate-300">မှတ် (<span id="quiz-streak">0</span> ကြိမ်ဆက်တိုက်မှန်)</span>
+                    </div>
+                </div>
+                <button onclick="resetQuizProgress()" class="text-xs bg-slate-800 hover:bg-slate-700 active:scale-95 px-3 py-2 rounded-xl text-slate-200 border border-slate-700 font-semibold shrink-0">
+                    အမှတ်ပြန်စရန်
+                </button>
+            </div>
+
+            <!-- 5 Sub-Mode Pills -->
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button onclick="switchExamSubMode('mc', this)" class="exam-mode-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-teal-600 text-white shadow-xs">
+                    📝 ဉာဏ်စမ်း (Quiz)
+                </button>
+                <button onclick="switchExamSubMode('speak', this)" class="exam-mode-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200">
+                    🎤 အသံထွက်စိန်ခေါ်မှု
+                </button>
+                <button onclick="switchExamSubMode('mock', this)" class="exam-mode-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200">
+                    ⏱️ N5 Mock Exam
+                </button>
+                <button onclick="switchExamSubMode('mistakes', this)" class="exam-mode-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200">
+                    🔄 အမှားပြန်နွှေးခန်း (<span id="mistake-count-badge">0</span>)
+                </button>
+                <button onclick="switchExamSubMode('bookmarks', this)" class="exam-mode-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200">
+                    ⭐ မှတ်သားစာရင်း (<span id="bookmark-count-badge">0</span>)
+                </button>
+            </div>
+
+            <!-- SUB-MODE A: MULTIPLE CHOICE QUIZ -->
+            <div id="exam-view-mc" class="exam-sub-view bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200 space-y-4">
+                <div class="flex items-center justify-between">
+                    <span id="quiz-type-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                        အက္ခရာ စစ်ဆေးခြင်း
+                    </span>
+                    <span id="quiz-q-number" class="text-xs font-bold text-slate-400">မေးခွန်း #1</span>
+                </div>
+
+                <div class="text-center py-4 bg-slate-50 rounded-2xl border border-slate-200 px-3">
+                    <p id="quiz-instruction" class="text-xs sm:text-sm text-slate-600 mb-2">အောက်ပါ ဂျပန်စာလုံး၏ မြန်မာအသံထွက်ကို ရွေးချယ်ပါ-</p>
+                    <div id="quiz-prompt-display" class="font-jp font-bold text-5xl text-navy-900 my-2">
+                        あ
+                    </div>
+                    <button onclick="playQuizAudio()" class="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-xs">
+                        <span>🔊</span> အသံနားထောင်ရန်
+                    </button>
+                </div>
+
+                <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+                <div id="quiz-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium border leading-relaxed"></div>
+
+                <button onclick="generateNewQuestion()" class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 active:scale-98 text-white font-bold text-sm sm:text-base shadow-xs transition-all">
+                    နောက်မေးခွန်းတစ်ခု ➔
+                </button>
+            </div>
+
+            <!-- SUB-MODE B: SPEAKING PRONUNCIATION CHALLENGE -->
+            <div id="exam-view-speak" class="exam-sub-view hidden bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200 space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold px-3 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200">
+                        🎤 ဂျပန်အသံထွက် စိန်ခေါ်မှု (+15 မှတ်)
+                    </span>
+                    <span id="speak-q-number" class="text-xs font-bold text-slate-400">စိန်ခေါ်မှု #1</span>
+                </div>
+
+                <div class="text-center py-4 bg-slate-50 rounded-2xl border border-slate-200 px-3 space-y-2">
+                    <p class="text-xs sm:text-sm text-slate-600">အောက်ပါ ဂျပန်စာကို မိုက်ခရိုဖုန်းနှိပ်၍ အသံထွက် ရွတ်ဖတ်ပါ-</p>
+                    <div id="speak-challenge-jp" class="font-jp font-bold text-2xl sm:text-3xl text-navy-900">
+                        おはようございます
+                    </div>
+                    <div id="speak-challenge-my" class="text-sm sm:text-base font-bold text-teal-700">
+                        အို-ဟာ-ယိုး ဂို-ဇိုင်း-မာ့(စ်)
+                    </div>
+                    <div id="speak-challenge-meaning" class="text-xs text-slate-600">
+                        (မင်္ဂလာနံနက်ခင်းပါ)
+                    </div>
+
+                    <div class="pt-2 flex items-center justify-center gap-2">
+                        <button onclick="playSpeakChallengeAudio()" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                            <span>🔊</span> နမူနာအသံ နားထောင်ရန်
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center justify-center py-2 space-y-2">
+                    <button id="inline-mic-btn" onclick="triggerInlineSpeakingChallenge()" class="w-20 h-20 rounded-full bg-rose-600 hover:bg-rose-700 active:scale-95 text-white flex flex-col items-center justify-center shadow-lg transition-all">
+                        <span class="text-2xl">🎤</span>
+                        <span class="text-[10px] font-bold mt-0.5">နှိပ်ပြောပါ</span>
+                    </button>
+                    <p id="inline-mic-status" class="text-xs font-bold text-slate-600 text-center">
+                        မိုက်ခရိုဖုန်းခလုတ်ကို နှိပ်ပြီး ဂျပန်လို ရွတ်ဆိုပါ
+                    </p>
+                </div>
+
+                <div id="inline-speak-result" class="hidden rounded-2xl p-3.5 border text-xs sm:text-sm space-y-1.5"></div>
+
+                <button onclick="generateSpeakingChallenge()" class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 active:scale-98 text-white font-bold text-sm sm:text-base shadow-xs transition-all">
+                    နောက်စကားလုံးတစ်ခု ➔
+                </button>
+            </div>
+
+            <!-- SUB-MODE C: TIMED JLPT N5 MOCK EXAM -->
+            <div id="exam-view-mock" class="exam-sub-view hidden bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200 space-y-4">
+                <!-- Start Screen -->
+                <div id="mock-start-screen" class="text-center py-4 space-y-3.5">
+                    <div class="w-16 h-16 rounded-2xl bg-teal-50 border-2 border-teal-600 text-3xl flex items-center justify-center mx-auto">
+                        🎓
+                    </div>
+                    <h3 class="font-bold text-lg text-navy-900">JLPT N5 စာမေးပွဲ ပုံစံတူ (Mock Exam)</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+                        အက္ခရာ၊ Kanji၊ Minna no Nihongo သဒ္ဒါ (အခန်း ၁–၂၅) နှင့် စာဖတ်စွမ်းရည် မေးခွန်း <strong>၂၀ ပုဒ်</strong> ကို <strong>၁၀ မိနစ်</strong> အတွင်း ဖြေဆိုရပါမည်။ ပြီးဆုံးပါက အဆင့်သတ်မှတ်ချက် လက်မှတ် (Grade Certificate) ထုတ်ပေးပါမည်။
+                    </p>
+                    <button onclick="startMockExam()" class="px-6 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-bold text-sm sm:text-base shadow-sm">
+                        ⏱️ စာမေးပွဲ စတင်ဖြေဆိုမည်
+                    </button>
+                </div>
+
+                <!-- Active Exam Screen -->
+                <div id="mock-active-screen" class="hidden space-y-4">
+                    <div class="flex items-center justify-between bg-slate-100 px-3.5 py-2.5 rounded-xl border border-slate-200">
+                        <span id="mock-progress-text" class="text-xs sm:text-sm font-bold text-navy-900">မေးခွန်း 1 / 20</span>
+                        <span id="mock-timer-text" class="text-xs sm:text-sm font-extrabold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800">⏱️ 10:00</span>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-center space-y-2">
+                        <span id="mock-q-cat" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800">Grammar</span>
+                        <p id="mock-q-inst" class="text-xs sm:text-sm text-slate-600">အဖြေမှန်ကို ရွေးချယ်ပါ-</p>
+                        <div id="mock-q-prompt" class="font-jp font-bold text-xl sm:text-2xl text-navy-900 py-1"></div>
+                    </div>
+
+                    <div id="mock-options" class="grid grid-cols-1 gap-2.5"></div>
+                </div>
+
+                <!-- Result Certificate Screen -->
+                <div id="mock-result-screen" class="hidden space-y-4">
+                    <div id="mock-cert-card" class="rounded-3xl p-5 border-2 border-teal-600 bg-gradient-to-b from-teal-50/80 to-white text-center space-y-3 shadow-sm">
+                        <div class="text-xs font-bold uppercase tracking-wider text-teal-700">JLPT N5 Master Assessment Certificate</div>
+                        <div id="mock-grade-badge" class="w-20 h-20 rounded-full bg-navy-900 text-teal-400 font-extrabold text-4xl flex items-center justify-center mx-auto shadow-md border-4 border-teal-500">
+                            A
+                        </div>
+                        <h3 id="mock-grade-title" class="font-bold text-lg text-navy-900">ဂုဏ်ယူပါတယ်! အဆင့် A ဖြင့် အောင်မြင်ပါသည်</h3>
+                        <p id="mock-score-summary" class="text-sm font-bold text-slate-700">ရမှတ်: 18 / 20 (90%)</p>
+                        <p id="mock-grade-advice" class="text-xs text-slate-600 leading-relaxed"></p>
+                        <div class="pt-2 border-t border-slate-200 text-[11px] font-bold text-slate-500">
+                            Issued by JLPT N5 Master • Created by Ei Shwe Zin
+                        </div>
+                    </div>
+                    <button onclick="startMockExam()" class="w-full py-3 rounded-xl bg-navy-900 text-white font-bold text-sm">
+                        🔄 စာမေးပွဲ ထပ်မံဖြေဆိုမည်
+                    </button>
+                </div>
+            </div>
+
+            <!-- SUB-MODE D: MISTAKE BANK -->
+            <div id="exam-view-mistakes" class="exam-sub-view hidden space-y-3">
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-bold text-sm text-navy-900">🔄 အမှားပြန်နွှေးခန်း (Mistake Bank)</h3>
+                        <p class="text-xs text-slate-500">ဉာဏ်စမ်းနှင့် Mock Exam တွင် မှားခဲ့သော မေးခွန်းများ</p>
+                    </div>
+                    <button onclick="clearMistakeBank()" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">
+                        စာရင်းရှင်းရန်
+                    </button>
+                </div>
+                <div id="mistake-list-container" class="space-y-2.5"></div>
+            </div>
+
+            <!-- SUB-MODE E: BOOKMARKS / SAVED STARS -->
+            <div id="exam-view-bookmarks" class="exam-sub-view hidden space-y-3">
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200">
+                    <h3 class="font-bold text-sm text-navy-900">⭐ မှတ်သားထားသော စာလုံးနှင့် သဒ္ဒါများ</h3>
+                    <p class="text-xs text-slate-500">ကြယ်ပွင့် (★) နှိပ်၍ သိမ်းဆည်းထားသော စာရင်း</p>
+                </div>
+                <div id="bookmark-list-container" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- CREATOR FOOTER CREDIT                                             -->
+        <!-- ================================================================= -->
+        <footer class="text-center pt-4 pb-2 space-y-1">
+            <p class="text-xs font-bold text-navy-900">JLPT N5 Master — မြန်မာလို အလွယ်ကူဆုံး ဂျပန်စာလေ့လာရေး</p>
+            <p class="text-xs font-bold text-teal-700">Created by Ei Shwe Zin</p>
+        </footer>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- DEDICATED PRONUNCIATION MIC CHECK MODAL                               -->
+    <!-- ===================================================================== -->
+    <div id="mic-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 p-5 space-y-4 max-h-[90dvh] overflow-y-auto">
+            <!-- Header -->
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-base">🎤</span>
+                    <div>
+                        <h3 class="font-bold text-sm sm:text-base text-navy-900">ကိုယ်တိုင် အသံထွက် စစ်ဆေးခြင်း</h3>
+                        <p class="text-[11px] text-slate-500">ဂျပန်အသံဖမ်းစနစ် (Speech Recognition ja-JP)</p>
+                    </div>
+                </div>
+                <button onclick="closeMicModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Target Card -->
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-center space-y-1.5">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800">ရွတ်ဆိုရမည့် စာသား</span>
+                <div id="mic-target-jp" class="font-jp font-bold text-2xl sm:text-3xl text-navy-900 pt-1">
+                    あ
+                </div>
+                <div id="mic-target-my" class="text-sm sm:text-base font-bold text-teal-700">
+                    အ (a)
+                </div>
+                <div id="mic-target-meaning" class="text-xs text-slate-600">
+                    ပန်းသီးပုံစံ အက္ခရာ "အ"
+                </div>
+                <div class="pt-2">
+                    <button onclick="playMicTargetAudio()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 active:scale-95 text-white text-xs font-bold">
+                        <span>🔊</span> နမူနာအသံ အရင်နားထောင်ရန်
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mic Button -->
+            <div class="flex flex-col items-center justify-center py-2 space-y-2.5">
+                <button id="modal-mic-action-btn" onclick="toggleModalMicRecognition()" class="w-20 h-20 rounded-full bg-rose-600 hover:bg-rose-700 active:scale-95 text-white flex flex-col items-center justify-center shadow-lg transition-all">
+                    <span class="text-2xl">🎤</span>
+                    <span id="modal-mic-btn-label" class="text-[10px] font-bold mt-0.5">စပြောမယ်</span>
+                </button>
+                <p id="modal-mic-status" class="text-xs sm:text-sm font-bold text-slate-700 text-center">
+                    မိုက်ခရိုဖုန်းခလုတ်ကို နှိပ်ပြီး ဂျပန်လို အသံထွက်ကြည့်ပါ
+                </p>
+            </div>
+
+            <!-- Result Box -->
+            <div id="modal-mic-result-box" class="hidden rounded-2xl p-4 border space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-600">တိကျမှု ရာခိုင်နှုန်း (Accuracy)</span>
+                    <span id="modal-mic-accuracy" class="text-base font-extrabold px-2.5 py-0.5 rounded-lg">100%</span>
+                </div>
+                <div class="bg-white/80 rounded-xl p-2.5 border border-slate-200/80">
+                    <div class="text-[11px] text-slate-500">သင်ရွတ်ဆိုလိုက်သော အသံ (Detected):</div>
+                    <div id="modal-mic-transcript" class="font-jp font-bold text-lg text-navy-900 mt-0.5">あ</div>
+                </div>
+                <p id="modal-mic-feedback" class="text-xs sm:text-sm font-bold leading-relaxed"></p>
+            </div>
+
+            <!-- Permission Note -->
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-950 leading-relaxed">
+                💡 <strong>မှတ်ချက်:</strong> Chrome Browser တွင် <code>https://</code> သို့မဟုတ် <code>http://localhost:8080</code> ဖြင့် ဖွင့်သုံးမှသာ မိုက်ခရိုဖုန်း အသုံးပြုခွင့် (Allow) အလုပ်လုပ်ပါမည်။
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- CLEAN 6-TAB BOTTOM NAVIGATION BAR (Zero Overlap, Safe Bottom Padding) -->
+    <!-- ===================================================================== -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 shadow-[0_-2px_12px_rgba(0,0,0,0.07)] pb-2">
+        <div class="max-w-3xl mx-auto grid grid-cols-6 h-16">
+            <button onclick="switchTab('kana')" id="nav-kana" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-teal-600 font-bold border-t-2 border-teal-600 bg-teal-50/50">
+                <span class="text-base sm:text-lg font-jp leading-none">あ</span>
+                <span class="text-[10px] sm:text-[11px] leading-tight">အက္ခရာ</span>
+            </button>
+            <button onclick="switchTab('kanji')" id="nav-kanji" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:text-navy-900 border-t-2 border-transparent">
+                <span class="text-base sm:text-lg font-jp leading-none">日</span>
+                <span class="text-[10px] sm:text-[11px] leading-tight">Kanji</span>
+            </button>
+            <button onclick="switchTab('write')" id="nav-write" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:text-navy-900 border-t-2 border-transparent">
+                <span class="text-base sm:text-lg leading-none">✍️</span>
+                <span class="text-[10px] sm:text-[11px] leading-tight">လက်ရေး</span>
+            </button>
+            <button onclick="switchTab('lessons')" id="nav-lessons" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:text-navy-900 border-t-2 border-transparent">
+                <span class="text-base sm:text-lg leading-none">📚</span>
+                <span class="text-[10px] sm:text-[11px] leading-tight">သဒ္ဒါ</span>
+            </button>
+            <button onclick="switchTab('readlisten')" id="nav-readlisten" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:text-navy-900 border-t-2 border-transparent">
+                <span class="text-base sm:text-lg leading-none">🎧</span>
+                <span class="text-[10px] sm:text-[11px] leading-tight">ဖတ်/နား</span>
+            </button>
+            <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:text-navy-900 border-t-2 border-transparent">
+                <span class="text-base sm:text-lg leading-none">🎯</span>
+                <span class="text-[10px] sm:text-[11px] leading-tight">စာမေးပွဲ</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- COMPLETE APPLICATION JAVASCRIPT                                       -->
+    <!-- ===================================================================== -->
+    <script>
+        /**
+         * 1. 46 HIRAGANA & 46 KATAKANA DATA
+         */
+        const KANA_DATA = {
+            hiragana: [
+                { char: 'あ', my: 'အ', romaji: 'a', hint: 'ပန်းသီးပုံစံ အက္ခရာ "အ"' },
+                { char: 'い', my: 'အိ', romaji: 'i', hint: 'မျဉ်းနှစ်ကြောင်းယှဉ်နေပုံ "အိ"' },
+                { char: 'う', my: 'အု', romaji: 'u', hint: 'နားရွက်ပုံစံ "အု"' },
+                { char: 'え', my: 'အဲ', romaji: 'e', hint: 'ငှက်ပျံသန်းနေပုံ "အဲ"' },
+                { char: 'お', my: 'အို', romaji: 'o', hint: 'ဂေါက်သီးရိုက်နေပုံ "အို"' },
+                { char: 'か', my: 'ခ', romaji: 'ka', hint: 'ဓားတစ်ချောင်းပုံ "ခ"' },
+                { char: 'き', my: 'ခိ', romaji: 'ki', hint: 'သော့တံ (Key) ပုံစံ "ခိ"' },
+                { char: 'く', my: 'ခု', romaji: 'ku', hint: 'ငှက်နှုတ်သီးပုံ "ခု"' },
+                { char: 'け', my: 'ခဲ', romaji: 'ke', hint: 'စည်ပိုင်းပုံစံ "ခဲ"' },
+                { char: 'こ', my: 'ခို', romaji: 'ko', hint: 'အကြွေစေ့ (Coin) နှစ်ပြားပုံ "ခို"' },
+                { char: 'さ', my: 'ဆ', romaji: 'sa', hint: 'ပြုံးနေတဲ့ မျက်နှာပုံ "ဆ"' },
+                { char: 'し', my: 'ရှိ', romaji: 'shi', hint: 'ငါးမျှားချိတ်ပုံစံ "ရှိ"' },
+                { char: 'す', my: 'ဆု', romaji: 'su', hint: 'ခေါက်ဆွဲလိပ်နေပုံ "ဆု"' },
+                { char: 'せ', my: 'ဆဲ', romaji: 'se', hint: 'ပါးစပ်ဟနေပုံ "ဆဲ"' },
+                { char: 'そ', my: 'ဆို', romaji: 'so', hint: 'အပ်ချုပ်စက်ချုပ်ရိုးပုံ "ဆို"' },
+                { char: 'た', my: 'တ', romaji: 'ta', hint: 'အင်္ဂလိပ်စာလုံး ta နဲ့တူသော "တ"' },
+                { char: 'ち', my: 'ချိ', romaji: 'chi', hint: 'ဂဏန်း ၅ နဲ့တူသော "ချိ"' },
+                { char: 'つ', my: 'ဆွတ်', romaji: 'tsu', hint: 'လှိုင်းလုံး (Tsunami) ပုံ "ဆွတ်"' },
+                { char: 'て', my: 'တဲ', romaji: 'te', hint: 'လက်ဖဝါးပုံစံ "တဲ"' },
+                { char: 'と', my: 'တို', romaji: 'to', hint: 'ခြေမ (Toe) မှာ ဆူးစူးနေပုံ "တို"' },
+                { char: 'な', my: 'န', romaji: 'na', hint: 'ကြိုးထုံး (Knot) ပုံစံ "န"' },
+                { char: 'に', my: 'နိ', romaji: 'ni', hint: 'ဒူးခေါင်း (Knee) ပုံစံ "နိ"' },
+                { char: 'ぬ', my: 'နု', romaji: 'nu', hint: 'တူနဲ့ ခေါက်ဆွဲ (Noodles) ညှပ်ပုံ "နု"' },
+                { char: 'ね', my: 'နဲ', romaji: 'ne', hint: 'ကြောင် (Neko) အမြီးကွေးပုံ "နဲ"' },
+                { char: 'の', my: 'နို', romaji: 'no', hint: 'တားမြစ်သင်္ကေတ (No) ပုံ "နို"' },
+                { char: 'は', my: 'ဟ / ဝ', romaji: 'ha', hint: 'ဝါကျထဲ Particle ဆိုရင် "ဝ" လို့ဖတ်ပါ' },
+                { char: 'ひ', my: 'ဟိ', romaji: 'hi', hint: 'ရယ်မောနေတဲ့ ပါးစပ်ပုံ "ဟိ"' },
+                { char: 'ふ', my: 'ဖု', romaji: 'fu', hint: 'ဖူဂျီတောင် (Fuji) ပုံစံ "ဖု"' },
+                { char: 'へ', my: 'ဟဲ / အဲ', romaji: 'he', hint: 'တောင်ထိပ်ပုံစံ (Particle ဆို "အဲ")' },
+                { char: 'ほ', my: 'ဟို', romaji: 'ho', hint: 'ဦးထုပ်ဆောင်းထားတဲ့ "ဟို"' },
+                { char: 'ま', my: 'မ', romaji: 'ma', hint: 'မျက်နှာဖုံး (Mask) ပုံစံ "မ"' },
+                { char: 'み', my: 'မိ', romaji: 'mi', hint: 'ဂဏန်း ၂၁ ပုံစံ "မိ"' },
+                { char: 'む', my: 'မု', romaji: 'mu', hint: 'နွားမျက်နှာပုံစံ "မု"' },
+                { char: 'め', my: 'မဲ', romaji: 'me', hint: 'မျက်လုံး (Me) ပုံစံ "မဲ"' },
+                { char: 'も', my: 'မို', romaji: 'mo', hint: 'ငါးမျှားချိတ်မှာ အစာတပ်ထားပုံ "မို"' },
+                { char: 'や', my: 'ယ', romaji: 'ya', hint: 'စာမေးရွက်ပုံစံ "ယ"' },
+                null,
+                { char: 'ゆ', my: 'ယု', romaji: 'yu', hint: 'ငါးကူးနေပုံ "ယု"' },
+                null,
+                { char: 'よ', my: 'ယို', romaji: 'yo', hint: 'ယိုယို (Yo-yo) ကစားနေပုံ "ယို"' },
+                { char: 'ら', my: 'ရ', romaji: 'ra', hint: 'ယုန်နားရွက် (Rabbit) ပုံ "ရ"' },
+                { char: 'り', my: 'ရိ', romaji: 'ri', hint: 'မြစ်ကမ်းနှစ်ဖက် (River) ပုံ "ရိ"' },
+                { char: 'る', my: 'ရု', romaji: 'ru', hint: 'ပတ္တမြား (Ruby) ကွင်းပုံ "ရု"' },
+                { char: 'れ', my: 'ရဲ', romaji: 're', hint: 'လဲကျနေသူပုံစံ "ရဲ"' },
+                { char: 'ろ', my: 'ရို', romaji: 'ro', hint: 'ဂဏန်း ၃ ပုံစံ "ရို"' },
+                { char: 'わ', my: 'ဝ', romaji: 'wa', hint: 'ကြိုးဝိုင်းပုံစံ "ဝ"' },
+                null,
+                null,
+                null,
+                { char: 'を', my: 'အို (ဝို)', romaji: 'wo', hint: 'ကြိယာရှေ့ Particle အဖြစ်သာ သုံးသည်' },
+                { char: 'ん', my: 'အွန်း (င်)', romaji: 'n', hint: 'အသတ်သံ (င်/န်) "အွန်း"' }
+            ],
+            katakana: [
+                { char: 'ア', my: 'အ', romaji: 'a', hint: 'ပုဆိန် (Axe) ပုံစံ "အ"' },
+                { char: 'イ', my: 'အိ', romaji: 'i', hint: 'ပန်းချီထောက်တိုင်ပုံ "အိ"' },
+                { char: 'ウ', my: 'အု', romaji: 'u', hint: 'ထောင့်ချိုးပုံစံ "အု"' },
+                { char: 'エ', my: 'အဲ', romaji: 'e', hint: 'အင်္ဂလိပ်စာလုံး I ပုံစံ "အဲ"' },
+                { char: 'オ', my: 'အို', romaji: 'o', hint: 'အော်ပရာအဆိုတော်ပုံ "အို"' },
+                { char: 'カ', my: 'ခ', romaji: 'ka', hint: 'Hiragana か နဲ့တူသော "ခ"' },
+                { char: 'キ', my: 'ခိ', romaji: 'ki', hint: 'သော့တံ (Key) အရိုးပုံ "ခိ"' },
+                { char: 'ク', my: 'ခု', romaji: 'ku', hint: 'ချက်ပြုတ်သူ ဦးထုပ်ပုံ "ခု"' },
+                { char: 'ケ', my: 'ခဲ', romaji: 'ke', hint: 'အင်္ဂလိပ်စာလုံး K ပုံစံ "ခဲ"' },
+                { char: 'コ', my: 'ခို', romaji: 'ko', hint: 'ထောင့် (Corner) ပုံစံ "ခို"' },
+                { char: 'サ', my: 'ဆ', romaji: 'sa', hint: 'ဝါးခြံစည်းရိုးပုံ "ဆ"' },
+                { char: 'シ', my: 'ရှိ', romaji: 'shi', hint: 'အပေါ်သို့ မော့ကြည့်နေတဲ့ မျက်နှာ "ရှိ"' },
+                { char: 'ス', my: 'ဆု', romaji: 'su', hint: 'စကိတ်စီးနေသူပုံ "ဆု"' },
+                { char: 'セ', my: 'ဆဲ', romaji: 'se', hint: 'Hiragana せ နဲ့တူသော "ဆဲ"' },
+                { char: 'ソ', my: 'ဆို', romaji: 'so', hint: 'အပ်နှစ်ချောင်းထိုးနေပုံ "ဆို"' },
+                { char: 'タ', my: 'တ', romaji: 'ta', hint: 'တက်ဘလက် (Tablet) ထောင့်ပုံ "တ"' },
+                { char: 'チ', my: 'ချိ', romaji: 'chi', hint: 'အားပေးသူ (Cheerleader) ပုံ "ချိ"' },
+                { char: 'ツ', my: 'ဆွတ်', romaji: 'tsu', hint: 'အောက်သို့ ငုံ့ကြည့်နေတဲ့ မျက်နှာ "ဆွတ်"' },
+                { char: 'テ', my: 'တဲ', romaji: 'te', hint: 'တယ်လီဖုန်းတိုင်ပုံ "တဲ"' },
+                { char: 'ト', my: 'တို', romaji: 'to', hint: 'တိုင်ထောင်ထားပုံ "တို"' },
+                { char: 'ナ', my: 'န', romaji: 'na', hint: 'ဓားတိုပုံစံ "န"' },
+                { char: 'ニ', my: 'နိ', romaji: 'ni', hint: 'ဂဏန်း ၂ (Ni) ပုံစံ "နိ"' },
+                { char: 'ヌ', my: 'နု', romaji: 'nu', hint: 'တူနှစ်ချောင်းကြက်ခြေခတ်ပုံ "နု"' },
+                { char: 'ネ', my: 'နဲ', romaji: 'ne', hint: 'ငှက်သိုက် (Nest) ပုံစံ "နဲ"' },
+                { char: 'ノ', my: 'နို', romaji: 'no', hint: 'မျဉ်းစောင်းတစ်ကြောင်း "နို"' },
+                { char: 'ハ', my: 'ဟ', romaji: 'ha', hint: 'ရယ်မောသံ ဟားဟား (Ha) ပုံ "ဟ"' },
+                { char: 'ヒ', my: 'ဟိ', romaji: 'hi', hint: 'ခြေဖနောင့် (Heel) ပုံစံ "ဟိ"' },
+                { char: 'フ', my: 'ဖု', romaji: 'fu', hint: 'အလံတံခွန်ပုံစံ "ဖု"' },
+                { char: 'ヘ', my: 'ဟဲ', romaji: 'he', hint: 'Hiragana へ နဲ့ အတူတူပါပဲ "ဟဲ"' },
+                { char: 'ホ', my: 'ဟို', romaji: 'ho', hint: 'သစ်သားလက်ဝါးကပ်တိုင်ပုံ "ဟို"' },
+                { char: 'マ', my: 'မ', romaji: 'ma', hint: 'ပါးစပ်ဟနေပုံ "မ"' },
+                { char: 'ミ', my: 'မိ', romaji: 'mi', hint: 'ဒုံးကျည် (Missile) သုံးစင်းပုံ "မိ"' },
+                { char: 'ム', my: 'မု', romaji: 'mu', hint: 'နွားနှာခေါင်းပုံ "မု"' },
+                { char: 'メ', my: 'မဲ', romaji: 'me', hint: 'ကြက်ခြေခတ် (X) ပုံစံ "မဲ"' },
+                { char: 'モ', my: 'မို', romaji: 'mo', hint: 'Hiragana も နဲ့တူသော "မို"' },
+                { char: 'ヤ', my: 'ယ', romaji: 'ya', hint: 'Hiragana や နဲ့တူသော "ယ"' },
+                null,
+                { char: 'ユ', my: 'ယု', romaji: 'yu', hint: 'နံပါတ် ၁ ပုံစံ "ယု"' },
+                null,
+                { char: 'ヨ', my: 'ယို', romaji: 'yo', hint: 'အင်္ဂလိပ်စာလုံး E ပြောင်းပြန် "ယို"' },
+                { char: 'ラ', my: 'ရ', romaji: 'ra', hint: 'ကုလားထိုင်ပုံစံ "ရ"' },
+                { char: 'リ', my: 'ရိ', romaji: 'ri', hint: 'Hiragana り နဲ့တူသော "ရိ"' },
+                { char: 'ル', my: 'ရု', romaji: 'ru', hint: 'သစ်မြစ် (Root) ပုံစံ "ရု"' },
+                { char: 'レ', my: 'ရဲ', romaji: 're', hint: 'အမှန်ခြစ် (✔) ပုံစံ "ရဲ"' },
+                { char: 'ロ', my: 'ရို', romaji: 'ro', hint: 'လေးထောင့်အကွက်ပုံ "ရို"' },
+                { char: 'ワ', my: 'ဝ', romaji: 'wa', hint: 'ဝိုင်ခွက် (Wine) ပုံစံ "ဝ"' },
+                null,
+                null,
+                null,
+                { char: 'ヲ', my: 'အို (ဝို)', romaji: 'wo', hint: 'Katakana အို (အသုံးနည်းသည်)' },
+                { char: 'ン', my: 'အွန်း (င်)', romaji: 'n', hint: 'အောက်မှ အပေါ်သို့ ပင့်ဆွဲရသော "အွန်း"' }
+            ]
+        };
+
+        /**
+         * 2. ADVANCED KANA DATA (DAKUTEN, HANDAKUTEN, YOON, SOKUON, CHOON)
+         */
+        const ADVANCED_KANA_DATA = {
+            dakuten: {
+                title: 'Dakuten (゛- အစက်နှစ်စက်) နှင့် Handakuten (゜- အဝိုင်းလေး)',
+                desc: 'စာလုံး၏ ညာဘက်အပေါ်ထောင့်တွင် အစက်နှစ်စက် (゛) ထည့်လျှင် အသံနောက် (ဂ၊ ဇ၊ ဒ၊ ဘ) သို့ ပြောင်းပြီး၊ は တန်းတွင် အဝိုင်းလေး (゜) ထည့်လျှင် (ပ) အသံသို့ ပြောင်းသွားပါသည်။',
+                rows: [
+                    { base: 'か行 (ခ ➔ ဂ)', items: [
+                        { char: 'が/ガ', speak: 'が', my: 'ဂ' }, { char: 'ぎ/ギ', speak: 'ぎ', my: 'ဂိ' },
+                        { char: 'ぐ/グ', speak: 'ぐ', my: 'ဂု' }, { char: 'げ/ゲ', speak: 'げ', my: 'ဂဲ' },
+                        { char: 'ご/ゴ', speak: 'ご', my: 'ဂို' }
+                    ]},
+                    { base: 'さ行 (ဆ ➔ ဇ)', items: [
+                        { char: 'ざ/ザ', speak: 'ざ', my: 'ဇ' }, { char: 'じ/ジ', speak: 'じ', my: 'ဂျိ' },
+                        { char: 'ず/ズ', speak: 'ず', my: 'ဇု' }, { char: 'ぜ/ゼ', speak: 'ぜ', my: 'ဇဲ' },
+                        { char: 'ぞ/ゾ', speak: 'ぞ', my: 'ဇို' }
+                    ]},
+                    { base: 'た行 (တ ➔ ဒ)', items: [
+                        { char: 'だ/ダ', speak: 'だ', my: 'ဒ' }, { char: 'ぢ/ヂ', speak: 'ぢ', my: 'ဂျိ' },
+                        { char: 'づ/ヅ', speak: 'づ', my: 'ဇု' }, { char: 'で/デ', speak: 'で', my: 'ဒဲ' },
+                        { char: 'ど/ド', speak: 'ど', my: 'ဒို' }
+                    ]},
+                    { base: 'は行 (゛= ဘ)', items: [
+                        { char: 'ば/バ', speak: 'ば', my: 'ဘ' }, { char: 'び/ビ', speak: 'び', my: 'ဘိ' },
+                        { char: 'ぶ/ブ', speak: 'ぶ', my: 'ဘု' }, { char: 'べ/ベ', speak: 'べ', my: 'ဘဲ' },
+                        { char: 'ぼ/ボ', speak: 'ぼ', my: 'ဘို' }
+                    ]},
+                    { base: 'は行 (゜= ပ)', items: [
+                        { char: 'ぱ/パ', speak: 'ぱ', my: 'ပ' }, { char: 'ぴ/ピ', speak: 'ぴ', my: 'ပိ' },
+                        { char: 'ぷ/プ', speak: 'ぷ', my: 'ပု' }, { char: 'ぺ/ペ', speak: 'ぺ', my: 'ပဲ' },
+                        { char: 'ぽ/ポ', speak: 'ぽ', my: 'ပို' }
+                    ]}
+                ]
+            },
+            yoon: {
+                title: 'Yōon (拗音 - စာလုံးအသေးတွဲ အသံပေါင်း)',
+                desc: 'い အသံပါသော စာလုံးများနောက်တွင် ゃ (ယ)၊ ゅ (ယု)၊ ょ (ယို) စာလုံးအသေးလေးများကို ကပ်ရေးပြီး အသံတစ်သံတည်း ပေါင်းဖတ်ရပါသည်။',
+                combos: [
+                    { combo: 'きゃ / キャ', speak: 'きゃ', my: 'ခယာ (kya)', ex: 'おきゃくさん (ဧည့်သည်)' },
+                    { combo: 'きゅ / キュ', speak: 'きゅ', my: 'ခယူး (kyu)', ex: 'ぎゅうにゅう (နွားနို့)' },
+                    { combo: 'きょ / キョ', speak: 'きょ', my: 'ခယို (kyo)', ex: 'きょう (ဒီနေ့)' },
+                    { combo: 'しゃ / シャ', speak: 'しゃ', my: 'ရှာ (sha)', ex: 'しゃしん (ဓာတ်ပုံ)' },
+                    { combo: 'しゅ / シュ', speak: 'しゅ', my: 'ရှု (shu)', ex: 'しゅくだい (အိမ်စာ)' },
+                    { combo: 'しょ / ショ', speak: 'しょ', my: 'ရှို (sho)', ex: 'しょうゆ (ပဲငံပြာရည်)' },
+                    { combo: 'ちゃ / チャ', speak: 'ちゃ', my: 'ချာ (cha)', ex: 'おちゃ (လက်ဖက်ရည်)' },
+                    { combo: 'ちゅ / チュ', speak: 'ちゅ', my: 'ချု (chu)', ex: 'ちゅうごく (တရုတ်နိုင်ငံ)' },
+                    { combo: 'ちょ / チョ', speak: 'ちょ', my: 'ချို (cho)', ex: 'ちょっと (ခဏလေး)' },
+                    { combo: 'にゃ / ニャ', speak: 'にゃ', my: 'ညာ (nya)', ex: 'にゃんこ (ကြောင်လေး)' },
+                    { combo: 'ひゃ / ヒャ', speak: 'ひゃ', my: 'ဟယာ (hya)', ex: 'ひゃく (တစ်ရာ - 100)' },
+                    { combo: 'りょ / リョ', speak: 'りょ', my: 'ရယို (ryo)', ex: 'りょこう (ခရီးသွားခြင်း)' }
+                ]
+            },
+            sokuon: {
+                title: 'Sokuon (促音 - っ / ッ စာလုံးအသေး အသံဆောင့်)',
+                desc: 'っ (Tsu အသေးလေး) ကို စာလုံးနှစ်လုံးကြား ထည့်ရေးပါက အသံကို ခဏရပ်ပြီး အသတ်သံ (က်၊ တ်၊ ပ်) ကဲ့သို့ အသံဆောင့်ဖတ်ရပါသည်။',
+                comparisons: [
+                    { label: 'နှိုင်းယှဉ်ချက် ၁ (来て vs 切手)', jp1: 'きて', my1: 'ခိ-တဲ (လာပါ)', jp2: 'きって', my2: 'ကစ်-တဲ (တံဆိပ်ခေါင်း)', note: 'っ အသေး ပါသွားရုံဖြင့် အဓိပ္ပာယ် လုံးဝပြောင်းသွားပါသည်။' },
+                    { label: 'နှိုင်းယှဉ်ချက် ၂ (音 vs 夫)', jp1: 'おと', my1: 'အို-တို (အသံ)', jp2: 'おっと', my2: 'အော့တ်-တို (ခင်ပွန်း)', note: 'か، さ، た، ぱ တန်းများရှေ့တွင် っ အသေး လိုက်လေ့ရှိသည်။' },
+                    { label: 'N5 ကျောင်းသုံး ဝေါဟာရ (学校 / コップ)', jp1: 'がっこう', my1: 'ဂတ်-ကို (ကျောင်း)', jp2: 'コップ', my2: 'ခေါ့ပ်-ပု (ဖန်ခွက်)', note: 'Katakana တွင်လည်း ッ အသေးဖြင့် အသံဆောင့်ဖတ်သည်။' }
+                ]
+            },
+            choon: {
+                title: 'Chōon (長音 - အသံရှည်ဆွဲခြင်း စည်းမျဉ်း)',
+                desc: 'သရသံကို နှစ်ဆကြာအောင် ဆွဲဖတ်ရပါသည်။ Hiragana တွင် သရစာလုံး ထပ်ထည့်ပြီး Katakana တွင် အလယ်မျဉ်းတို (ー) ထည့်ရပါသည်။',
+                examples: [
+                    { type: 'Hiragana (+ あ)', jp: 'おかあさん', my: 'အို-ကား-ဆန်', meaning: 'အမေ (Mother)', rule: 'か နောက်တွင် あ ထည့်၍ ကား ဟု ဆွဲဖတ်သည်' },
+                    { type: 'Hiragana (+ い)', jp: 'おにいさん', my: 'အို-နီး-ဆန်', meaning: 'အစ်ကို (Older brother)', rule: 'に နောက်တွင် い ထည့်၍ နီး ဟု ဆွဲဖတ်သည်' },
+                    { type: 'Hiragana (+ う)', jp: 'くうこう', my: 'ခူး-ခိုး', meaning: 'လေဆိပ် (Airport)', rule: 'お သံကို အသံရှည်ဆွဲလိုလျှင် အများအားဖြင့် う ထည့်ရသည်' },
+                    { type: 'Hiragana (+ え)', jp: 'せんせい', my: 'ဆဲန်-ဆေး', meaning: 'ဆရာ / ဆရာမ', rule: 'え သံကို အသံရှည်ဆွဲလိုလျှင် အများအားဖြင့် い ထည့်ရသည်' },
+                    { type: 'Katakana (ー)', jp: 'コーヒー', my: 'ကို-ဟီး', meaning: 'ကော်ဖီ (Coffee)', rule: 'Katakana စာလုံးတိုင်းတွင် မျဉ်းတို (ー) ဖြင့် အသံရှည်ဆွဲသည်' },
+                    { type: 'Katakana (ー)', jp: 'スーパー', my: 'ဆူး-ပါး', meaning: 'စူပါမားကတ်', rule: 'ス (ဆု) -> スー (ဆူး)၊ パ (ပ) -> パー (ပါး)' }
+                ]
+            }
+        };
+
+        /**
+         * 3. 30 ESSENTIAL JLPT N5 KANJI DATA
+         */
+        const N5_KANJI_DATA = [
+            { kanji: '一', cat: 'numbers', catLabel: 'ဂဏန်းများ', strokes: 1, meaning: 'တစ် (1)', mnemonic: 'အလျားလိုက် မျဉ်းတစ်ကြောင်းတည်း ဆွဲထားသော ဂဏန်း (၁) ဖြစ်ပါသည်။', kun: 'ひと-つ (ဟိတို-စု)', on: 'イチ (အိချိ)', examples: [{ word: '一つ', reading: 'ひとつ', my: 'ဟိတို-စု', meaning: 'တစ်ခု' }, { word: '一月', reading: 'いちがつ', my: 'အိချိ-ဂါ့စု', meaning: 'ဇန်နဝါရီလ' }] },
+            { kanji: '二', cat: 'numbers', catLabel: 'ဂဏန်းများ', strokes: 2, meaning: 'နှစ် (2)', mnemonic: 'အလျားလိုက် မျဉ်းနှစ်ကြောင်း ထပ်ထားသော ဂဏန်း (၂) ဖြစ်ပါသည်။', kun: 'ふた-つ (ဖုတ-စု)', on: 'ニ (နိ)', examples: [{ word: '二つ', reading: 'ふたつ', my: 'ဖုတ-စု', meaning: 'နှစ်ခု' }, { word: '二月', reading: 'にがつ', my: 'နိ-ဂါ့စု', meaning: 'ဖေဖော်ဝါရီလ' }] },
+            { kanji: '三', cat: 'numbers', catLabel: 'ဂဏန်းများ', strokes: 3, meaning: 'သုံး (3)', mnemonic: 'မျဉ်းသုံးကြောင်း အထက်အောက် စီထားသော ဂဏန်း (၃) ဖြစ်ပါသည်။', kun: 'みっ-つ (မစ်-စု)', on: 'サン (ဆန်)', examples: [{ word: '三つ', reading: 'みっつ', my: 'မစ်-စု', meaning: 'သုံးခု' }, { word: '三月', reading: 'さんがつ', my: 'ဆန်-ဂါ့စု', meaning: 'မတ်လ' }] },
+            { kanji: '四', cat: 'numbers', catLabel: 'ဂဏန်းများ', strokes: 5, meaning: 'လေး (4)', mnemonic: 'လေးထောင့်ကွက်ထဲတွင် ခြေထောက်နှစ်ချောင်း ထည့်ထားသော ဂဏန်း (၄) ဖြစ်ပါသည်။', kun: 'よっ-つ (ယော့တ်-စု)', on: 'シ (ရှိ) / ヨン (ယွန်း)', examples: [{ word: '四つ', reading: 'よっつ', my: 'ယော့တ်-စု', meaning: 'လေးခု' }, { word: '四月', reading: 'しがつ', my: 'ရှိ-ဂါ့စု', meaning: 'ဧပြီလ' }] },
+            { kanji: '五', cat: 'numbers', catLabel: 'ဂဏန်းများ', strokes: 4, meaning: 'ငါး (5)', mnemonic: 'ဂဏန်း ၅ ပုံစံကို ဒေါင်လိုက်နှင့် အလျားလိုက် မျဉ်းများဖြင့် ဖွဲ့စည်းထားသည်။', kun: 'いつ-つ (အိစု-စု)', on: 'ゴ (ဂို)', examples: [{ word: '五つ', reading: 'いつつ', my: 'အိစု-စု', meaning: 'ငါးခု' }, { word: '五月', reading: 'ごがつ', my: 'ဂို-ဂါ့စု', meaning: 'မေလ' }] },
+            { kanji: '十', cat: 'numbers', catLabel: 'ဂဏန်းများ', strokes: 2, meaning: 'တစ်ဆယ် (10)', mnemonic: 'အပေါင်းလက္ခဏာ (+) ပုံစံ လက်ချောင်း ၁၀ ချောင်း ယှက်ထားပုံ ဖြစ်ပါသည်။', kun: 'とお (တိုး)', on: 'ジュウ (ဂျူး)', examples: [{ word: '十月', reading: 'じゅうがつ', my: 'ဂျူး-ဂါ့စု', meaning: 'အောက်တိုဘာလ' }, { word: '十分', reading: 'じゅっぷん', my: 'ဂျွတ်-ပွန်း', meaning: '၁၀ မိနစ်' }] },
+            { kanji: '百', cat: 'numbers', catLabel: 'ဂဏန်းများ', strokes: 6, meaning: 'တစ်ရာ (100)', mnemonic: 'အပေါ်က တစ် (一) နဲ့ အောက်က အဖြူရောင် (白) ပေါင်းပြီး တစ်ရာ ဖြစ်လာသည်။', kun: '—', on: 'ヒャク (ဟယာ့ခု)', examples: [{ word: '百円', reading: 'ひゃくえん', my: 'ဟယာ့ခု-အဲန်', meaning: 'ယန်း ၁၀၀' }, { word: '三百', reading: 'さんびゃく', my: 'ဆန်-ဗျာ့ခု', meaning: 'သုံးရာ (300)' }] },
+            { kanji: '円', cat: 'numbers', catLabel: 'ဂဏန်းများ', strokes: 4, meaning: 'ဂျပန်ယန်းငွေ / အဝိုင်း', mnemonic: 'အကြွေစေ့ (Coin) လေးထောင့်ဘောင်ထဲတွင် ငွေတန်ဖိုး ရေးထားပုံ ဖြစ်ပါသည်။', kun: 'まる-い (မရု-အိ)', on: 'エン (အဲန်)', examples: [{ word: '百円', reading: 'ひゃくえん', my: 'ဟယာ့ခု-အဲန်', meaning: 'ယန်း ၁၀၀' }, { word: '千円', reading: 'せんえん', my: 'ဆဲန်-အဲန်', meaning: 'ယန်း ၁၀၀၀' }] },
+            { kanji: '山', cat: 'nature', catLabel: 'သဘာဝတရား', strokes: 3, meaning: 'တောင်', mnemonic: 'အလယ်တွင် တောင်ထိပ်အမြင့်ဆုံးနှင့် ဘေးနှစ်ဖက်တွင် တောင်စွယ်များ ရှိနေပုံပါ။', kun: 'やま (ယမ)', on: 'サン (ဆန်)', examples: [{ word: '山', reading: 'やま', my: 'ယမ', meaning: 'တောင်' }, { word: '富士山', reading: 'ふじさん', my: 'ဖူဂျိ-ဆန်', meaning: 'ဖူဂျီတောင်' }] },
+            { kanji: '川', cat: 'nature', catLabel: 'သဘာဝတရား', strokes: 3, meaning: 'မြစ်', mnemonic: 'ရေစီးကြောင်း သုံးခု အထက်မှ အောက်သို့ စီးဆင်းနေသော ပုံစံဖြစ်ပါသည်။', kun: 'かわ (ခဝ)', on: 'セン (ဆန်)', examples: [{ word: '川', reading: 'かわ', my: 'ခဝ', meaning: 'မြစ်' }, { word: '小川', reading: 'おがわ', my: 'အို-ဂါဝ', meaning: 'စမ်းချောင်းငယ်' }] },
+            { kanji: '水', cat: 'nature', catLabel: 'သဘာဝတရား', strokes: 4, meaning: 'ရေ', mnemonic: 'အလယ်ရေစီးကြောင်းကြီးမှ ရေစက်လေးများ ဘေးသို့ ဖျာထွက်နေပုံ ဖြစ်ပါသည်။', kun: 'みず (မိဇု)', on: 'スイ (ဆွိ)', examples: [{ word: 'お水', reading: 'おみず', my: 'အို-မိဇု', meaning: 'သောက်ရေ' }, { word: '水曜日', reading: 'すいようび', my: 'ဆွိ-ယိုး-ဘိ', meaning: 'ဗုဒ္ဓဟူးနေ့' }] },
+            { kanji: '火', cat: 'nature', catLabel: 'သဘာဝတရား', strokes: 4, meaning: 'မီး', mnemonic: 'လူတစ်ယောက် (人) မီးလောင်၍ လက်နှစ်ဖက် မြှောက်ပြီး အော်နေပုံ ဖြစ်ပါသည်။', kun: 'ひ (ဟိ)', on: 'カ (ခ)', examples: [{ word: '火曜日', reading: 'かようび', my: 'ခ-ယိုး-ဘိ', meaning: 'အင်္ဂါနေ့' }, { word: '花火', reading: 'はなび', my: 'ဟန-ဘိ', meaning: 'မီးရှူးမီးပန်း' }] },
+            { kanji: '木', cat: 'nature', catLabel: 'သဘာဝတရား', strokes: 4, meaning: 'သစ်ပင်', mnemonic: 'အလယ်ပင်စည်နှင့် ဘေးနှစ်ဖက်သို့ ဖြာထွက်နေသော သစ်ကိုင်း၊ အမြစ်ပုံစံ ဖြစ်ပါသည်။', kun: 'き (ခိ)', on: 'モク (မိုခု)', examples: [{ word: '木', reading: 'き', my: 'ခိ', meaning: 'သစ်ပင်' }, { word: '木曜日', reading: 'もくようび', my: 'မိုခု-ယိုး-ဘိ', meaning: 'ကြာသပတေးနေ့' }] },
+            { kanji: '土', cat: 'nature', catLabel: 'သဘာဝတရား', strokes: 3, meaning: 'မြေကြီး', mnemonic: 'မြေပြင်ပေါ်မှ အပင်ပေါက်လေး ထွက်လာနေသော ပုံစံ ဖြစ်ပါသည်။', kun: 'つち (စုချိ)', on: 'ド (ဒို) / ト (တို)', examples: [{ word: '土曜日', reading: 'どようび', my: 'ဒို-ယိုး-ဘိ', meaning: 'စနေနေ့' }, { word: '土地', reading: 'とち', my: 'တိုချိ', meaning: 'မြေနေရာ' }] },
+            { kanji: '日', cat: 'time', catLabel: 'နေ့ရက်/အချိန်', strokes: 4, meaning: 'နေ / နေ့ရက်', mnemonic: 'လေးထောင့်ကွက်ထဲက အလယ်မျဉ်းလေးသည် ထွန်းလင်းနေသော နေမင်းကြီး ပုံစံပါ။', kun: 'ひ (ဟိ) / -び (-ဘိ)', on: 'ニチ (နိချိ) / ジツ (ဂျိစု)', examples: [{ word: '日曜日', reading: 'にちようび', my: 'နိချိ-ယိုး-ဘိ', meaning: 'တနင်္ဂနွေနေ့' }, { word: '毎日', reading: 'まいにち', my: 'မိုင်း-နိချိ', meaning: 'နေ့တိုင်း' }] },
+            { kanji: '月', cat: 'time', catLabel: 'နေ့ရက်/အချိန်', strokes: 4, meaning: 'လ / လမင်း', mnemonic: 'ကောင်းကင်ပေါ်က လခြမ်းကွေးလေး ပုံစံကို ဒေါင်လိုက် ဆွဲထားတာပါ။', kun: 'つき (စုခိ)', on: 'ゲツ (ဂဲစု) / ガツ (ဂါ့စု)', examples: [{ word: '月曜日', reading: 'げつようび', my: 'ဂဲစု-ယိုး-ဘိ', meaning: 'တနင်္လာနေ့' }, { word: '今月', reading: 'こんげつ', my: 'ခွန်း-ဂဲစု', meaning: 'ဒီလ (ယခုလ)' }] },
+            { kanji: '年', cat: 'time', catLabel: 'နေ့ရက်/အချိန်', strokes: 6, meaning: 'နှစ် (Year)', mnemonic: 'တစ်နှစ်တစ်ခါ စပါးရိတ်သိမ်းနေသော လယ်သမားပုံစံ ဖြစ်ပါသည်။', kun: 'とし (တိုရှိ)', on: 'ネン (နဲန်)', examples: [{ word: '今年', reading: 'ことし', my: 'ခိုတိုရှိ', meaning: 'ဒီနှစ်' }, { word: '来年', reading: 'らいねん', my: 'ရိုင်း-နဲန်', meaning: 'နောက်နှစ်' }] },
+            { kanji: '時', cat: 'time', catLabel: 'နေ့ရက်/အချိန်', strokes: 10, meaning: 'အချိန် / နာရီ', mnemonic: 'နေမင်း (日) နှင့် ဘုရားကျောင်း (寺) ခေါင်းလောင်းသံဖြင့် အချိန်မှတ်သားပုံ ဖြစ်ပါသည်။', kun: 'とき (တိုခိ)', on: 'ジ (ဂျိ)', examples: [{ word: '一時', reading: 'いちじ', my: 'အိချိ-ဂျိ', meaning: '၁ နာရီ' }, { word: '時間', reading: 'じかん', my: 'ဂျိ-ခန်', meaning: 'အချိန်' }] },
+            { kanji: '人', cat: 'people', catLabel: 'လူ/ခန္ဓာကိုယ်', strokes: 2, meaning: 'လူ', mnemonic: 'လူတစ်ယောက် ခြေထောက်နှစ်ချောင်း ကားပြီး လမ်းလျှောက်နေတဲ့ ဘေးတိုက်ပုံပါ။', kun: 'ひと (ဟိတို)', on: 'ジン (ဂျင်း) / ニン (နင်း)', examples: [{ word: '日本人', reading: 'にほんじん', my: 'နိဟွန်း-ဂျင်း', meaning: 'ဂျပန်လူမျိုး' }, { word: '三人', reading: 'さんにん', my: 'ဆန်-နင်း', meaning: 'လူ ၃ ယောက်' }] },
+            { kanji: '休', cat: 'people', catLabel: 'လူ/ခန္ဓာကိုယ်', strokes: 6, meaning: 'အနားယူသည်', mnemonic: 'လူတစ်ယောက် (亻) သစ်ပင် (木) အောက်တွင် မှီပြီး အနားယူနေပုံ ဖြစ်ပါသည်။', kun: 'やす-む (ယစု-မု)', on: 'キュウ (ခယူး)', examples: [{ word: '休み', reading: 'やすみ', my: 'ယစုမိ', meaning: 'အားလပ်ရက်' }, { word: '休日', reading: 'きゅうじつ', my: 'ခယူး-ဂျိစု', meaning: 'ရုံးပိတ်ရက်' }] },
+            { kanji: '口', cat: 'people', catLabel: 'လူ/ခန္ဓာကိုယ်', strokes: 3, meaning: 'ပါးစပ် / အပေါက်', mnemonic: 'ပါးစပ်ကို ဟထားတဲ့ လေးထောင့်ပုံစံ ဖြစ်ပါသည်။', kun: 'くち (ခုချိ)', on: 'コウ (ကို)', examples: [{ word: '入り口', reading: 'いりぐち', my: 'အိရိ-ဂုချိ', meaning: 'အဝင်ပေါက်' }, { word: '出口', reading: 'でぐち', my: 'ဒဲ-ဂုချိ', meaning: 'ထွက်ပေါက်' }] },
+            { kanji: '目', cat: 'people', catLabel: 'လူ/ခန္ဓာကိုယ်', strokes: 5, meaning: 'မျက်လုံး', mnemonic: 'မျက်လုံးပုံစံကို ဒေါင်လိုက် ထောင်ရေးထားသော စာလုံးဖြစ်ပါသည်။', kun: 'め (မဲ)', on: 'モク (မိုခု)', examples: [{ word: '目', reading: 'め', my: 'မဲ', meaning: 'မျက်လုံး' }, { word: '一つ目', reading: 'ひとつめ', my: 'ဟိတိုစု-မဲ', meaning: 'ပထမတစ်ခု' }] },
+            { kanji: '大', cat: 'directions', catLabel: 'အရွယ်/လားရာ', strokes: 3, meaning: 'ကြီးမားသော', mnemonic: 'လူတစ်ယောက် လက်နှစ်ဖက်ကို အကျယ်ကြီး ဆန့်တန်းပြနေတဲ့ ပုံစံပါ။', kun: 'おお-きい (အိုး-ခီး)', on: 'ダイ (ဒိုင်း) / タイ (ထိုင်း)', examples: [{ word: '大きい', reading: 'おおきい', my: 'အိုး-ခီး', meaning: 'ကြီးမားသော' }, { word: '大学', reading: 'だいがく', my: 'ဒိုင်း-ဂါ့ခု', meaning: 'တက္ကသိုလ်' }] },
+            { kanji: '小', cat: 'directions', catLabel: 'အရွယ်/လားရာ', strokes: 3, meaning: 'သေးငယ်သော', mnemonic: 'လူတစ်ယောက် လက်နှစ်ဖက်ကို ခန္ဓာကိုယ်ဘေး ကပ်ပြီး ကျုံ့ထားပုံ ဖြစ်ပါသည်။', kun: 'ちい-さい (ချီး-ဆိုင်း)', on: 'ショウ (ရှိုး)', examples: [{ word: '小さい', reading: 'ちいさい', my: 'ချီး-ဆိုင်း', meaning: 'သေးငယ်သော' }, { word: '小学校', reading: 'しょうがっこう', my: 'ရှိုး-ဂါ့က်ကို', meaning: 'မူလတန်းကျောင်း' }] },
+            { kanji: '上', cat: 'directions', catLabel: 'အရွယ်/လားရာ', strokes: 3, meaning: 'အပေါ်', mnemonic: 'အောက်ခံမျဉ်းပေါ်သို့ အပေါ်တက်ပြနေသော လမ်းညွှန်ပုံစံ ဖြစ်ပါသည်။', kun: 'うえ (အုအဲ)', on: 'ジョウ (ဂျိုး)', examples: [{ word: '上', reading: 'うえ', my: 'အုအဲ', meaning: 'အပေါ်ဘက်' }, { word: '上手', reading: 'じょうず', my: 'ဂျိုး-ဇု', meaning: 'ကျွမ်းကျင်သော / တော်သော' }] },
+            { kanji: '下', cat: 'directions', catLabel: 'အရွယ်/လားရာ', strokes: 3, meaning: 'အောက်', mnemonic: 'အပေါ်မျဉ်းအောက်သို့ ညွှန်ပြနေသော ပုံစံ ဖြစ်ပါသည်။', kun: 'した (ရှိတ)', on: 'カ (ခ) / ゲ (ဂဲ)', examples: [{ word: '下', reading: 'した', my: 'ရှိတ', meaning: 'အောက်ဘက်' }, { word: '地下鉄', reading: 'ちかてつ', my: 'ချိခ-တဲစု', meaning: 'မြေအောက်ရထား' }] },
+            { kanji: '行', cat: 'verbs', catLabel: 'နေ့စဉ်ကြိယာ', strokes: 6, meaning: 'သွားသည်', mnemonic: 'လမ်းဆုံလမ်းခွ လေးခွဆုံတွင် လမ်းလျှောက်သွားနေပုံ ဖြစ်ပါသည်။', kun: 'い-く (အိ-ခု)', on: 'コウ (ကို)', examples: [{ word: '行きます', reading: 'いきます', my: 'အိခိ-မာ့(စ်)', meaning: 'သွားပါသည်' }, { word: '銀行', reading: 'ぎんこう', my: 'ဂင်း-ကို', meaning: 'ဘဏ်' }] },
+            { kanji: '来', cat: 'verbs', catLabel: 'နေ့စဉ်ကြိယာ', strokes: 7, meaning: 'လာသည်', mnemonic: 'ဂျုံစပါးပင် ပေါက်ရောက်လာသကဲ့သို့ ရောက်လာပုံ ဖြစ်ပါသည်။', kun: 'く-る (ခု-ရု)', on: 'ライ (ရိုင်း)', examples: [{ word: '来ます', reading: 'きます', my: 'ခိ-မာ့(စ်)', meaning: 'လာပါသည်' }, { word: '来年', reading: 'らいねん', my: 'ရိုင်း-နဲန်', meaning: 'နောက်နှစ်' }] },
+            { kanji: '食', cat: 'verbs', catLabel: 'နေ့စဉ်ကြိယာ', strokes: 9, meaning: 'စားသည် / အစားအစာ', mnemonic: 'အမိုးအောက်တွင် ထမင်းပန်းကန်လုံး ချထားသော ပုံစံဖြစ်ပါသည်။', kun: 'た-べる (တ-ဘဲရု)', on: 'ショク (ရှိုခု)', examples: [{ word: '食べます', reading: 'たべます', my: 'တဘဲ-မာ့(စ်)', meaning: 'စားပါသည်' }, { word: '食事', reading: 'しょくじ', my: 'ရှိုခု-ဂျိ', meaning: 'ထမင်းစားခြင်း' }] },
+            { kanji: '見', cat: 'verbs', catLabel: 'နေ့စဉ်ကြိယာ', strokes: 7, meaning: 'ကြည့်သည် / မြင်သည်', mnemonic: 'မျက်လုံးကြီး (目) တွင် ခြေထောက်နှစ်ချောင်း တပ်ပြီး လိုက်ကြည့်နေပုံပါ။', kun: 'み-る (မိ-ရု)', on: 'ケン (ခဲန်)', examples: [{ word: '見ます', reading: 'みます', my: 'မိ-မာ့(စ်)', meaning: 'ကြည့်ပါသည်' }, { word: '見学', reading: 'けんがく', my: 'ခဲန်-ဂါ့ခု', meaning: 'လေ့လာရေးကြည့်ရှုခြင်း' }] }
+        ];
+
+        /**
+         * 4. COMPLETE MINNA NO NIHONGO N5 LESSONS (1–25) + SURVIVAL JAPANESE
+         */
+        const N5_LESSONS = [
+            // --- LESSONS 1–5 ---
+            {
+                id: 'L1-1', group: '1-5', badge: 'Lesson 1 • မိတ်ဆက်ခြင်း',
+                pattern: 'N1 は N2 です / N1 は N2 じゃありません',
+                meaning: 'N1 က N2 ဖြစ်သည် / N1 က N2 မဟုတ်ပါ',
+                jp: 'わたしは がくせい です。',
+                jpKanji: 'わたしは学生です。',
+                speak: 'わたしはがくせいです',
+                myPhonetic: 'ဝါ့-တာ့-ရှိ-ဝ ဂါ့-ခု-ဆေး ဒက်(စ်)',
+                myMeaning: 'ကျွန်တော်က ကျောင်းသား ဖြစ်ပါတယ်။ (အငြင်း: じゃありません)',
+                note: 'は ကို ဝါကျထဲ Particle အဖြစ်သုံးလျှင် "ဝ" ဟုဖတ်ပါ။ မေးခွန်းမေးလိုလျှင် နောက်ဆုံးတွင် か (ခ) ထည့်ပါ။'
+            },
+            {
+                id: 'L1-2', group: '1-5', badge: 'Lesson 1 • ထပ်တူဖြစ်ခြင်း & ပိုင်ဆိုင်မှု',
+                pattern: 'N も / N1 の N2',
+                meaning: 'N လည်းပဲ / N1 ၏ (ရဲ့) N2',
+                jp: 'わたしも かいしゃいん です。これは わたしの ほんです。',
+                jpKanji: 'わたしも会社員です。これはわたしの本です。',
+                speak: 'わたしもかいしゃいんです',
+                myPhonetic: 'ဝါ့-တာ့-ရှိ-မို ခိုင်း-ရှ-အင်း ဒက်(စ်)',
+                myMeaning: 'ကျွန်တော်လည်းပဲ ကုမ္ပဏီဝန်ထမ်း ဖြစ်ပါတယ်။ ဒါက ကျွန်တော့်ရဲ့ စာအုပ်ပါ။',
+                note: 'も (မို) = လည်းပဲ၊ の (နို) = ရဲ့ (ပိုင်ဆိုင်မှုနှင့် ပတ်သက်မှုကို ဆက်ပေးသည်)။'
+            },
+            {
+                id: 'L2-1', group: '1-5', badge: 'Lesson 2 • ပစ္စည်းညွှန်ပြခြင်း',
+                pattern: 'これ / それ / あれ & このN / そのN / あのN',
+                meaning: 'ဒါ / အဲဒါ / ဟိုဒါ & ဒီ N / အဲဒီ N / ဟို N',
+                jp: 'この かさは わたしの です。それは なん ですか。',
+                jpKanji: 'この傘はわたしのです。それは何ですか。',
+                speak: 'このかさはわたしのです',
+                myPhonetic: 'ခို-နို ခ-ဆ-ဝ ဝါ့-တာ့-ရှိ-နို ဒက်(စ်)',
+                myMeaning: 'ဒီထီးက ကျွန်တော့်ထီး ဖြစ်ပါတယ်။ အဲဒါ ဘာလဲ။',
+                note: 'これ/それ/あれ နောက်တွင် は တိုက်ရိုက်လိုက်ပြီး၊ この/その/あの နောက်တွင် နာမ် (Noun) လိုက်ရပါမည်။'
+            },
+            {
+                id: 'L3-1', group: '1-5', badge: 'Lesson 3 • နေရာပြစနစ်',
+                pattern: 'ここ / そこ / あそこ & N は 場所 です',
+                meaning: 'ဒီနေရာ / အဲဒီနေရာ / ဟိုနေရာ (どこ = ဘယ်နေရာလဲ)',
+                jp: 'おてあらいは あそこ です。エレベーターは どちら ですか。',
+                jpKanji: 'お手洗いはあそこです。エレベーターはどちらですか。',
+                speak: 'おてあらいはあそこです',
+                myPhonetic: 'အို-တဲ-အာ-ရိုင်း-ဝ အာ-ဆို-ခို ဒက်(စ်)',
+                myMeaning: 'သန့်စင်ခန်းက ဟိုနေရာမှာ ဖြစ်ပါတယ်။ ဓာတ်လှေကားက ဘယ်ဘက်မှာလဲ ခင်ဗျာ။',
+                note: 'どこ (ဘယ်နေရာလဲ) ထက် どちら (ဘယ်ဘက်လဲ) က ပို၍ ယဉ်ကျေးသော အသုံးအနှုန်း ဖြစ်ပါသည်။'
+            },
+            {
+                id: 'L4-1', group: '1-5', badge: 'Lesson 4 • အချိန်နှင့် ကာလ ၄ မျိုး',
+                pattern: 'Vます / Vません / Vました / Vませんでした & N1 から N2 まで',
+                meaning: 'လုပ်သည် / မလုပ်ပါ / လုပ်ခဲ့သည် / မလုပ်ခဲ့ပါ & N1 မှ N2 အထိ',
+                jp: 'まいあさ ろくじに おきます。くじから ごじまで はたらきます。',
+                jpKanji: '毎朝6時に起きます。9時から5時まで働きます。',
+                speak: 'まいあさろくじにおきます',
+                myPhonetic: 'မိုင်း-အာ-ဆ ရို-ခု-ဂျိ-နိ အို-ခိ-မာ့(စ်)',
+                myMeaning: 'မနက်တိုင်း ၆ နာရီမှာ အိပ်ရာထပါတယ်။ ၉ နာရီမှ ၅ နာရီအထိ အလုပ်လုပ်ပါတယ်။',
+                note: 'တိကျသော အချိန်နာရီနောက်တွင် に (နိ) ထည့်ရပြီး နေ့တိုင်း/မနက်တိုင်းနောက်တွင် に မထည့်ရပါ။'
+            },
+            {
+                id: 'L5-1', group: '1-5', badge: 'Lesson 5 • သွားလာလှုပ်ရှားမှု',
+                pattern: '場所 へ 行きます/来ます/帰ります & 交通手段 で & 人 と',
+                meaning: '[နေရာ] သို့ သွားသည် & [ယာဉ်] ဖြင့် & [လူ] နှင့်အတူ',
+                jp: 'かぞくと タクシーで うちへ かえります。',
+                jpKanji: '家族とタクシーでうちへ帰ります。',
+                speak: 'かぞくとタクシーでうちへかえります',
+                myPhonetic: 'ခ-ဇို-ခု-တို တာ့-ခု-ရှိ-ဒဲ အု-ချိ-အဲ ခိုင်း-ရိ-မာ့(စ်)',
+                myMeaning: 'မိသားစုနဲ့အတူ တက္ကစီနဲ့ အိမ်ပြန်ပါမယ်။',
+                note: 'သွားရာလမ်းကြောင်းပြ へ ကို "အဲ" ဟုဖတ်ပါ။ လမ်းလျှောက်သွားလျှင် で မသုံးဘဲ あるいて (အရုအိတဲ) ဟု သုံးသည်။'
+            },
+
+            // --- LESSONS 6–10 ---
+            {
+                id: 'L6-1', group: '6-10', badge: 'Lesson 6 • ကံပုဒ်နှင့် ဖိတ်ခေါ်ချက်',
+                pattern: 'N を V / 場所 で V / Vませんか',
+                meaning: 'N ကို ပြုလုပ်သည် / [နေရာ] မှာ လုပ်သည် / တူတူ မလုပ်ကြဘူးလား',
+                jp: 'えきで しんぶんを かいました。いっしょに いきませんか。',
+                jpKanji: '駅で新聞を買いました。一緒に行きませんか。',
+                speak: 'えきでしんぶんをかいました',
+                myPhonetic: 'အဲ-ခိ-ဒဲ ရှင်း-ဘွန်း-အို ခိုင်း-မာ့-ရှိ-တ',
+                myMeaning: 'ဘူတာရုံမှာ သတင်းစာ ဝယ်ခဲ့ပါတယ်။ အတူတူ မသွားကြဘူးလား (ဖိတ်ခေါ်ခြင်း)။',
+                note: 'ကိုယ်တိုင် လှုပ်ရှားဆောင်ရွက်သည့် နေရာနောက်တွင် で (ဒဲ) ကို အသုံးပြုရပါသည်။'
+            },
+            {
+                id: 'L7-1', group: '6-10', badge: 'Lesson 7 • ကိရိယာနှင့် ပေးကမ်းခြင်း',
+                pattern: '道具 で V / 人 に 物 を あげます・もらいます',
+                meaning: '[ကိရိယာ] ဖြင့် လုပ်သည် / [လူ] ကို ပေးသည်・[လူ] ထံမှ ရရှိသည်',
+                jp: 'ハシで ごはんを たべます。やまださんに とけいを もらいました。',
+                jpKanji: 'ハシでごはんを食べます。山田さんに時計をもらいました。',
+                speak: 'ハシでごはんをたべます',
+                myPhonetic: 'ဟာ-ရှိ-ဒဲ ဂို-ဟန်-အို တ-ဘဲ-မာ့(စ်)',
+                myMeaning: 'တူဖြင့် ထမင်းစားပါတယ်။ ရာမာဒါ့ဆီကနေ နာရီ လက်ခံရရှိခဲ့ပါတယ်။',
+                note: 'あげます = သူတစ်ပါးကို ပေးသည်၊ もらいます = သူတစ်ပါးထံမှ လက်ခံရရှိသည်။'
+            },
+            {
+                id: 'L8-1', group: '6-10', badge: 'Lesson 8 • နာမဝိသေသန (い-Adj & な-Adj)',
+                pattern: 'い-Adj (くないです) / な-Adj (じゃありません) / な-Adj + な + N',
+                meaning: 'နာမဝိသေသန အငြင်းပြောင်းခြင်းနှင့် နာမ်ကို အထူးပြုခြင်း',
+                jp: 'この カメラは たかくないです。しんせつな せんせい です。',
+                jpKanji: 'このカメラは高くないです。親切な先生です。',
+                speak: 'このカメラはたかくないです',
+                myPhonetic: 'ခို-နို ခါ့-မဲ-ရ-ဝ တာ့-ခါ့-ခု-နိုင်း-ဒက်(စ်)',
+                myMeaning: 'ဒီကင်မရာက ဈေးမကြီးပါဘူး။ ကြင်နာတတ်တဲ့ ဆရာဖြစ်ပါတယ်။',
+                note: 'な-Adj နောက်မှ နာမ် (Noun) တိုက်ရိုက်လိုက်လျှင် အလယ်တွင် な ထည့်ပေးရပါမည်။'
+            },
+            {
+                id: 'L9-1', group: '6-10', badge: 'Lesson 9 • ဝါသနာနှင့် အကြောင်းပြချက်',
+                pattern: 'N が 好きです・わかります / S1 から、S2',
+                meaning: 'N ကို ကြိုက်သည်・နားလည်သည် / S1 ကြောင့် S2 ဖြစ်ရသည်',
+                jp: 'わたしは にほんりょうりが すきです。じかんが ないから、みません。',
+                jpKanji: 'わたしは日本料理が好きです。時間がないから、見ません。',
+                speak: 'わたしはにほんりょうりがすきです',
+                myPhonetic: 'ဝါ့-တာ့-ရှိ-ဝ နိ-ဟွန်း-ရယိုး-ရိ-ဂ ဆု-ခိ-ဒက်(စ်)',
+                myMeaning: 'ကျွန်တော်က ဂျပန်အစားအစာကို ကြိုက်ပါတယ်။ အချိန်မရှိတဲ့အတွက် မကြည့်ပါဘူး။',
+                note: '好きです (ကြိုက်သည်)၊ 上手です (တော်သည်)၊ わかります (နားလည်သည်) တို့ရှေ့တွင် が သုံးသည်။'
+            },
+            {
+                id: 'L10-1', group: '6-10', badge: 'Lesson 10 • တည်ရှိမှု (あります・います)',
+                pattern: '場所 に 物 が あります / 場所 に 人・動物 が います',
+                meaning: '[နေရာ] တွင် [သက်မဲ့] ရှိသည် / [နေရာ] တွင် [သက်ရှိ] ရှိသည်',
+                jp: 'へやに つくえが あります。にわに いぬが います。',
+                jpKanji: '部屋に机があります。庭に犬がいます。',
+                speak: 'へやにつくえがあります',
+                myPhonetic: 'ဟဲ-ယ-နိ စု-ခု-အဲ-ဂ အာ-ရိ-မာ့(စ်)',
+                myMeaning: 'အခန်းထဲမှာ စာပွဲခုံ ရှိပါတယ်။ ခြံဝင်းထဲမှာ ခွေးရှိနေပါတယ်။',
+                note: 'သက်မဲ့ပစ္စည်းနှင့် အပင်များအတွက် あります၊ လူနှင့် တိရစ္ဆာန်များအတွက် います ကို သုံးပါ။'
+            },
+
+            // --- LESSONS 11–15 ---
+            {
+                id: 'L11-1', group: '11-15', badge: 'Lesson 11 • အရေအတွက်နှင့် အကြိမ်ရေ',
+                pattern: 'Counters (~つ, ~人, ~枚) & 期間 に ~回 V',
+                meaning: 'ပစ္စည်း/လူ အရေအတွက် ရေတွက်ခြင်းနှင့် [ကာလ] တွင် [အကြိမ်ရေ] လုပ်ခြင်း',
+                jp: 'リンゴを よっつ かいました。いっかげつに にかい えいがを みます。',
+                jpKanji: 'リンゴを4つ買いました。1か月に2回映画を見ます。',
+                speak: 'リンゴをよっつかいました',
+                myPhonetic: 'ရင်း-ဂို-အို ယော့တ်-စု ခိုင်း-မာ့-ရှိ-တ',
+                myMeaning: 'ပန်းသီး ၄ လုံး ဝယ်ခဲ့ပါတယ်။ တစ်လမှာ ရုပ်ရှင် ၂ ကြိမ် ကြည့်ပါတယ်။',
+                note: 'အရေအတွက် ကောင်တာစကားလုံးများနောက်တွင် を ထည့်ရန် မလိုပါ။'
+            },
+            {
+                id: 'L12-1', group: '11-15', badge: 'Lesson 12 • နှိုင်းယှဉ်ချက်ပုံစံ',
+                pattern: 'N1 は N2 より Adj です / N1 と N2 と どちらが Adj ですか',
+                meaning: 'N1 က N2 ထက် ပိုပြီး Adj ဖြစ်သည် / N1 နဲ့ N2 ဘယ်ဟာက ပို Adj ဖြစ်သလဲ',
+                jp: 'この くるまは あの くるまより はやいです。どちらが おもしろいですか。',
+                jpKanji: 'この車はあの車より速いです。どちらが面白いですか。',
+                speak: 'このくるまはあのくるまよりはやいです',
+                myPhonetic: 'ခို-နို ခု-ရု-မ-ဝ အာ-နို ခု-ရု-မ-ယို-ရိ ဟာ-ယိုင်း-ဒက်(စ်)',
+                myMeaning: 'ဒီကားက ဟိုကားထက် ပိုမြန်ပါတယ်။ ဘယ်ဟာက ပိုစိတ်ဝင်စားဖို့ကောင်းလဲ။',
+                note: 'နှစ်ခုယှဉ်မေးလျှင် どちらが (ဘယ်ဟာက) ဖြင့်မေးပြီး 〜のほうが (〜ဘက်က ပိုပြီး) ဖြင့် ပြန်ဖြေသည်။'
+            },
+            {
+                id: 'L13-1', group: '11-15', badge: 'Lesson 13 • အလိုရှိခြင်း (Want)',
+                pattern: 'N が 欲しいです / Vたいです / 場所 へ V[ますဖြုတ်] に 行きます',
+                meaning: 'N ကို လိုချင်သည် / V လုပ်ချင်သည် / V လုပ်ဖို့ရန် သွားသည်',
+                jp: 'わたしは くるまが ほしいです。にほんへ いきたいです。',
+                jpKanji: 'わたしは車が欲しいです。日本へ行きたいです。',
+                speak: 'にほんへいきたいです',
+                myPhonetic: 'နိ-ဟွန်း-အဲ အိ-ခိ-တိုင်း-ဒက်(စ်)',
+                myMeaning: 'ကျွန်တော် ကားလိုချင်ပါတယ်။ ဂျပန်နိုင်ငံကို သွားချင်ပါတယ်။',
+                note: 'ပစ္စည်းလိုချင်လျှင် が 欲しいです၊ ကြိယာလုပ်ချင်လျှင် ます ဖြုတ်ပြီး たいです ထည့်ပါ။'
+            },
+            {
+                id: 'L14-1', group: '11-15', badge: 'Lesson 14 • て-Form (တောင်းဆိုခြင်းနှင့် ပြုလုပ်နေဆဲ)',
+                pattern: 'Vてください / Vています',
+                meaning: 'ကျေးဇူးပြု၍ ...ပေးပါ / ...လုပ်နေဆဲ ဖြစ်သည်',
+                jp: 'ここに なまえを かいて ください。いま でんわを かけて います。',
+                jpKanji: 'ここに名前を書いてください。今電話をかけています。',
+                speak: 'ここになまえをかいてください',
+                myPhonetic: 'ခို-ခို-နိ နာ-မဲ-အို ခိုင်း-တဲ ခု-ဒါ့-ဆိုင်း',
+                myMeaning: 'ဒီနေရာမှာ နာမည်ရေးပေးပါ။ အခု ဖုန်းဆက်နေပါတယ်။',
+                note: 'Vてください = ယဉ်ကျေးစွာ တောင်းဆိုခြင်း၊ Vています = လက်ရှိ လုပ်ဆောင်နေဆဲ အခြေအနေ။'
+            },
+            {
+                id: 'L15-1', group: '11-15', badge: 'Lesson 15 • て-Form (ခွင့်ပြုချက်နှင့် တားမြစ်ချက်)',
+                pattern: 'Vてもいいですか / Vてはいけません',
+                meaning: '...လုပ်လည်း ရပါသလား (ခွင့်တောင်းခြင်း) / ...မလုပ်ရပါ (တားမြစ်ခြင်း)',
+                jp: 'しゃしんを とっても いいですか。ここに くるまを とめては いけません。',
+                jpKanji: '写真を撮ってもいいですか。ここに車を止めてはいけません。',
+                speak: 'しゃしんをとってもいいですか',
+                myPhonetic: 'ရှ-ရှင်း-အို တော့တ်-တဲ-မို အီး-ဒက်(စ်)-ခ',
+                myMeaning: 'ဓာတ်ပုံရိုက်လို့ ရမလားခင်ဗျာ။ ဒီနေရာမှာ ကားမရပ်ရပါဘူး။',
+                note: 'ခွင့်ပြုချက် တောင်းခံရာတွင် Vてもいいですか ကို မဖြစ်မနေ သုံးရပါသည်။'
+            },
+
+            // --- LESSONS 16–20 ---
+            {
+                id: 'L16-1', group: '16-20', badge: 'Lesson 16 • အစီအစဉ်တကျ လုပ်ဆောင်ခြင်း',
+                pattern: 'V1て、V2て〜 / V1てから、V2',
+                meaning: 'V1 ပြီး၊ V2 ပြီး... / V1 လုပ်ပြီးနောက်မှသာ V2 ကို လုပ်သည်',
+                jp: 'あさ おきて、シャワーを あびて、がっこうへ いきます。',
+                jpKanji: '朝起きて、シャワーを浴びて、学校へ行きます。',
+                speak: 'あさおきてシャワーをあびてがっこうへいきます',
+                myPhonetic: 'အာ-ဆ အို-ခိ-တဲ၊ ရှ-ဝါး-အို အာ-ဘိ-တဲ၊ ဂါ့က်-ကို-အဲ အိ-ခိ-မာ့(စ်)',
+                myMeaning: 'မနက်ထ၊ ရေချိုးပြီး ကျောင်းသွားပါတယ်။',
+                note: 'လုပ်ဆောင်ချက် နှစ်ခု သုံးခုကို အစဉ်လိုက် ဆက်ပြောလိုလျှင် て-Form ဖြင့် ဆက်ပေးပါ။'
+            },
+            {
+                id: 'L17-1', group: '16-20', badge: 'Lesson 17 • ない-Form (တားမြစ်/တာဝန်/မလိုအပ်)',
+                pattern: 'Vないでください / Vなければなりません / Vなくてもいいです',
+                meaning: 'မလုပ်ပါနဲ့ဦး / မလုပ်မနေရ လုပ်ရမည် / မလုပ်ရင်လည်း ရပါတယ်',
+                jp: 'しんぱいしないで ください。くすりを のまなければ なりません。',
+                jpKanji: '心配しないでください。薬を飲まなければなりません。',
+                speak: 'しんぱいしないでください',
+                myPhonetic: 'ရှင်း-ပိုင်း-ရှိ-နိုင်း-ဒဲ ခု-ဒါ့-ဆိုင်း',
+                myMeaning: 'စိတ်မပူပါနဲ့ဦး ခင်ဗျာ။ ဆေးသောက်ရပါမယ် (မသောက်မနေရ)။',
+                note: 'Vなくてもいいです = မလုပ်လည်း ကိစ္စမရှိပါ (ဥပမာ: 明日は来なくてもいいです = မနက်ဖြန် မလာရင်လည်း ရပါတယ်)။'
+            },
+            {
+                id: 'L18-1', group: '16-20', badge: 'Lesson 18 • Dictionary Form (စွမ်းရည်နှင့် မလုပ်ခင်)',
+                pattern: 'V(Dic) ことができます / V1(Dic) 前に、V2',
+                meaning: '...လုပ်နိုင်သည် (စွမ်းရည်) / V1 မလုပ်ခင်မှာ V2 ကို အရင်လုပ်သည်',
+                jp: 'かんじを よむ ことが できます。ねる まえに、にっきを かきます。',
+                jpKanji: '漢字を読むことができます。寝る前に、日記を書きます。',
+                speak: 'かんじをよむことができます',
+                myPhonetic: 'ခန်-ဂျိ-အို ယို-မု ခို-တို-ဂ ဒဲ-ခိ-မာ့(စ်)',
+                myMeaning: 'ခန်ဂျီ စာလုံးကို ဖတ်နိုင်စွမ်းရှိပါတယ်။ မအိပ်ခင်မှာ နေ့စဉ်မှတ်တမ်း ရေးပါတယ်။',
+                note: '前に (မအဲနိ = မတိုင်ခင်) ရှေ့တွင် အတိတ်ဖြစ်စေ ပစ္စုပ္ပန်ဖြစ်စေ အမြဲ Dictionary Form သုံးရပါမည်။'
+            },
+            {
+                id: 'L19-1', group: '16-20', badge: 'Lesson 19 • た-Form (အတွေ့အကြုံနှင့် ဥပမာပြခြင်း)',
+                pattern: 'Vたことがあります / Vたり、Vたりします',
+                meaning: '...ဖူးသည် (အတွေ့အကြုံ) / ...လုပ်လိုက်၊ ...လုပ်လိုက် လုပ်သည်',
+                jp: 'ふじさんに のぼった ことが あります。ほんを よんだり します。',
+                jpKanji: '富士山に登ったことがあります。本を読んだりします。',
+                speak: 'ふじさんにのぼったことがあります',
+                myPhonetic: 'ဖူ-ဂျိ-ဆန်-နိ နို-ဘော့တ်-တ ခို-တို-ဂ အာ-ရိ-မာ့(စ်)',
+                myMeaning: 'ဖူဂျီတောင်ပေါ်ကို တက်ဖူးပါတယ်။ (ပိတ်ရက်မှာ) စာဖတ်လိုက် ဘာလိုက် လုပ်ပါတယ်။',
+                note: 'Vたことがあります သည် အတိတ်က တစ်ကြိမ်တစ်ခါ လုပ်ဖူးသော အတွေ့အကြုံကို ပြောခြင်းဖြစ်သည်။'
+            },
+            {
+                id: 'L20-1', group: '16-20', badge: 'Lesson 20 • 普通形 (Casual Style)',
+                pattern: 'Plain Forms (ます/です ဖြုတ်ပြီး ရင်းနှီးသူချင်း ပြောခြင်း)',
+                meaning: 'သူငယ်ချင်းနှင့် မိသားစုကြား အလွတ်သဘော ပြောဆိုပုံ',
+                jp: 'あした がっこうへ いく？ — うん、いく。',
+                jpKanji: '明日学校へ行く？ — うん、行く。',
+                speak: 'あしたがっこうへいく',
+                myPhonetic: 'အာ-ရှိ-တ ဂါ့က်-ကို-အဲ အိ-ခု？ — အွန်း၊ အိ-ခု',
+                myMeaning: 'မနက်ဖြန် ကျောင်းသွားမလား？ — အင်း၊ သွားမယ်။',
+                note: 'ရင်းနှီးသူချင်း ပြောလျှင် はい ကို うん၊ いいえ ကို ううん ဟု ပြောင်းသုံးပါသည်။'
+            },
+
+            // --- LESSONS 21–25 ---
+            {
+                id: 'L21-1', group: '21-25', badge: 'Lesson 21 • ထင်မြင်ချက်နှင့် တစ်ဆင့်စကား',
+                pattern: 'Plain Form + と思います / 「〜」と言いました',
+                meaning: '...လို့ ထင်မြင်ယူဆမိသည် / 「〜」လို့ ပြောခဲ့သည်',
+                jp: 'あしたは あめが ふると おもいます。ミラーさんは「つかれた」と いいました。',
+                jpKanji: '明日は雨が降ると思います。ミラーさんは「疲れた」と言いました。',
+                speak: 'あしたはあめがふると思います',
+                myPhonetic: 'အာ-ရှိ-တ-ဝ အာ-မဲ-ဂ ဖု-ရု-တို အို-မွိုင်-မာ့(စ်)',
+                myMeaning: 'မနက်ဖြန် မိုးရွာမယ်လို့ ထင်ပါတယ်။ မီလာက "ပင်ပန်းလိုက်တာ" လို့ ပြောခဲ့ပါတယ်။',
+                note: 'と思います (ထင်ပါတယ်) ရှေ့တွင် အမြဲ Plain Form (အလွတ်သဘောပုံစံ) ကို သုံးရပါမည်။'
+            },
+            {
+                id: 'L22-1', group: '21-25', badge: 'Lesson 22 • နာမ်ကို ဝါကျဖြင့် အကျယ်ချဲ့ခြင်း',
+                pattern: '[Plain Form ဝါကျ] + Noun',
+                meaning: '[ဘယ်လိုမျိုး] ဆိုတဲ့ နာမ်ကို ရှေ့မှနေ၍ အထူးပြုခြင်း',
+                jp: 'これは わたしが きのう かった パソコン です。',
+                jpKanji: 'これはわたしが昨日買ったパソコンです。',
+                speak: 'これはわたしがきのうかったパソコンです',
+                myPhonetic: 'ခို-ရဲ-ဝ ဝါ့-တာ့-ရှိ-ဂ ခိ-နိုး ခါ့တ်-တ ပါ့-ဆို-ခွန်း ဒက်(စ်)',
+                myMeaning: 'ဒါက [ကျွန်တော် မနေ့ကဝယ်ခဲ့တဲ့] ကွန်ပျူတာ ဖြစ်ပါတယ်။',
+                note: 'အထူးပြုဝါကျထဲက ကတ္တား (Subject) နေရာတွင် は အစား が ကို ပြောင်းသုံးရပါမည်။'
+            },
+            {
+                id: 'L23-1', group: '21-25', badge: 'Lesson 23 • အချိန်အခါနှင့် သဘာဝရလဒ်',
+                pattern: 'V/Adj + とき / V(Dic) と、〜',
+                meaning: '...သည့် အခါတွင် / ...လုပ်လိုက်ရင် (သဘာဝအတိုင်း ရလဒ်ထွက်ခြင်း)',
+                jp: 'ひまな とき、ほんを よみます。この ボタンを おすと、おつりが でます。',
+                jpKanji: '暇なとき、本を読みます。このボタンを押すと、お釣りが出ます。',
+                speak: 'このボタンをおすとおつりがでます',
+                myPhonetic: 'ခို-နို ဘို-တန်-အို အို-ဆု-တို၊ အို-စု-ရိ-ဂ ဒဲ-မာ့(စ်)',
+                myMeaning: 'အားလပ်တဲ့အချိန်မှာ စာဖတ်ပါတယ်။ ဒီခလုတ်ကို နှိပ်လိုက်ရင် အကြွေစေ့ ထွက်လာပါမယ်။',
+                note: 'V(Dic) と သည် စက်ခလုတ်နှိပ်ခြင်း၊ လမ်းညွှန်ခြင်းနှင့် သဘာဝဖြစ်စဉ်များတွင် သုံးသည်။'
+            },
+            {
+                id: 'L24-1', group: '21-25', badge: 'Lesson 24 • ကြိယာဆင့် ပေးကမ်းခြင်း',
+                pattern: 'Vてあげます / Vてくれます / Vてもらいます',
+                meaning: '...လုပ်ပေးသည် / ကျွန်တော့်ကို လာလုပ်ပေးသည် / လုပ်ပေးတာ ခံရသည်',
+                jp: 'さとうさんは わたしに かんじを おしえて くれました。',
+                jpKanji: '佐藤さんはわたしに漢字を教えてくれました。',
+                speak: 'さとうさんはわたしにかんじをおしえてくれました',
+                myPhonetic: 'ဆာ-တိုး-ဆန်-ဝ ဝါ့-တာ့-ရှိ-နိ ခန်-ဂျိ-အို အို-ရှိ-အဲ-တဲ ခု-ရဲ-မာ့-ရှိ-တ',
+                myMeaning: 'ဆာတိုးက ကျွန်တော့်ကို ခန်ဂျီစာလုံး သင်ပေးခဲ့ပါတယ်။',
+                note: 'သူတစ်ပါးက ကိုယ့်ကို တစ်ခုခု ကူညီလုပ်ပေးလျှင် Vてくれます ကို သုံးရပါသည်။'
+            },
+            {
+                id: 'L25-1', group: '21-25', badge: 'Lesson 25 • အကယ်၍ (Condition နှစ်မျိုး)',
+                pattern: '〜たら (If) / 〜ても (Even if)',
+                meaning: 'အကယ်၍ ...ခဲ့မယ်ဆိုရင် / ဘယ်လောက်ပဲ ...ဖြစ်ပစေဦးတော့',
+                jp: 'おかねが あったら、りょこうします。あめが ふっても、でかけます。',
+                jpKanji: 'お金があったら、旅行します。雨が降っても、出かけます。',
+                speak: 'おかねがあったらりょこうします',
+                myPhonetic: 'အို-ခါ့-နဲ-ဂ အာ့တ်-တာ့-ရ၊ ရယို-ကို-ရှိ-မာ့(စ်)',
+                myMeaning: 'အကယ်၍ ငွေရှိခဲ့မယ်ဆိုရင် ခရီးသွားပါမယ်။ မိုးရွာနေပစေဦးတော့ အပြင်ထွက်ပါမယ်။',
+                note: 'Past Plain Form (た-Form) နောက်တွင် ら ထည့်လျှင် "အကယ်၍ ...ရင်" ဟု အဓိပ္ပာယ်ရသည်။'
+            },
+
+            // --- SURVIVAL JAPANESE SCENARIOS ---
+            {
+                id: 'SURV-1', group: 'survival', badge: '🇯🇵 ကိုယ့်ကိုယ်ကိုယ် မိတ်ဆက်ခြင်း (自己紹介)',
+                pattern: 'はじめまして。〜から来ました。よろしくお願いします。',
+                meaning: 'တွေ့ရတာ ဝမ်းသာပါတယ်။ မြန်မာနိုင်ငံက လာတာပါ။ ခင်မင်ရင်းနှီးစွာ နေကြပါစို့။',
+                jp: 'はじめまして。ミャンマーから きました。よろしく おねがいします。',
+                jpKanji: 'はじめまして。ミャンマーから来ました。よろしくお願いします。',
+                speak: 'はじめましてミャンマーからきましたよろしくおねがいします',
+                myPhonetic: 'ဟာ-ဂျိ-မဲ-မာ့-ရှိ-တဲ။ မြန်မာ-ခရ ခိ-မာ့-ရှိ-တ။ ယို-ရို-ရှိ-ခု အို-နဲ-ဂိုင်း-ရှိ-မာ့(စ်)',
+                myMeaning: 'တွေ့ရတာ ဝမ်းသာပါတယ်။ မြန်မာနိုင်ငံက လာတာပါ။ ကူညီစောင့်ရှောက်ပေးပါဦး။',
+                note: 'ဂျပန်လူမျိုးများနှင့် ပထမဆုံး စတွေ့ချိန်တွင် မဖြစ်မနေ ပြောရသော မိတ်ဆက်စကား ဖြစ်ပါသည်။'
+            },
+            {
+                id: 'SURV-2', group: 'survival', badge: '🏪 ကွန်ဗီနီ ဈေးဝယ်ခြင်း (Konbini)',
+                pattern: 'あたためますか / ふくろは いりませんか',
+                meaning: 'အပူနွှေးပေးရမလား / ပလတ်စတစ်အိတ် ယူဦးမလား',
+                jp: 'おべんとうを あたためますか。 — はい、おねがいします。',
+                jpKanji: 'お弁当を温めますか。 — はい、お願いします。',
+                speak: 'おべんとうをあたためますか',
+                myPhonetic: 'အို-ဘဲန်-တိုး-အို အာ-တာ့-တာ့-မဲ-မာ့(စ်)-ခ — ဟိုင်း၊ အို-နဲ-ဂိုင်း-ရှိ-မာ့(စ်)',
+                myMeaning: 'ထမင်းဘူးကို အပူနွှေးပေးရမလားခင်ဗျာ။ — ဟုတ်ကဲ့၊ နွှေးပေးပါ။ (မလိုရင်: いいえ、だいじょうぶです)',
+                note: '7-Eleven / Lawson ဆိုင်ဝန်ထမ်းများ အမြဲမေးလေ့ရှိသော မေးခွန်း ဖြစ်ပါသည်။'
+            },
+            {
+                id: 'SURV-3', group: 'survival', badge: '🍜 စားသောက်ဆိုင် မှာယူခြင်း (Restaurant)',
+                pattern: 'すみません、〜を ください / おかいけい おねがいします',
+                meaning: 'တစ်ဆိတ်လောက် ...ပေးပါ / ငွေရှင်းပါမယ် ခင်ဗျာ',
+                jp: 'すみません、ラーメンを ひとつ ください。おかいけい おねがいします。',
+                jpKanji: 'すみません、ラーメンを一つください。お会計お願いします。',
+                speak: 'すみませんラーメンをひとつください',
+                myPhonetic: 'ဆု-မိ-မ-ဆဲန်၊ ရာ-မဲန်-အို ဟိ-တို-စု ခု-ဒါ့-ဆိုင်း',
+                myMeaning: 'တစ်ဆိတ်လောက် ခေါက်ဆွဲပြုတ် တစ်ပွဲပေးပါ။ ငွေရှင်းပါမယ်ခင်ဗျာ။',
+                note: 'စားပြီးသောက်ပြီး ငွေရှင်းလိုပါက お会計お願いします (အိုခိုင်းခေး အိုနဲဂိုင်းရှိမာ့စ်) ဟု ပြောပါ။'
+            },
+            {
+                id: 'SURV-4', group: 'survival', badge: '🚃 ရထားစီးခြင်းနှင့် လမ်းမေးခြင်း (Train)',
+                pattern: '〜えきまで いくら ですか / なんばんせん ですか',
+                meaning: '...ဘူတာအထိ ဘယ်လောက်လဲ / ဘယ်ပလက်ဖောင်းနံပါတ်လဲ',
+                jp: 'とうきょうえきまで いくら ですか。 — にひゃくえん です。',
+                jpKanji: '東京駅までいくらですか。 — 200円です。',
+                speak: 'とうきょうえきまでいくらですか',
+                myPhonetic: 'တိုး-ကျိုး-အဲ-ခိ-မဒဲ အိ-ခု-ရ ဒက်(စ်)-ခ — နိ-ဟယာ့-ခု-အဲန် ဒက်(စ်)',
+                myMeaning: 'တိုကျိုဘူတာအထိ ဘယ်လောက်ကျပါသလဲ။ — ယန်း ၂၀၀ ပါခင်ဗျာ။',
+                note: 'ဘယ်ပလက်ဖောင်းက စီးရမလဲ မေးလိုလျှင် 何番線ですか (နန်-ဘန်-ဆဲန် ဒက်စ်-ခ) ဟု မေးပါ။'
+            }
+        ];
+
+        /**
+         * 5. READING & LISTENING COMPREHENSION DATA
+         */
+        const READING_PASSAGES = [
+            {
+                id: 'R1',
+                title: 'စာဖတ်ခန်း (၁) — မီလာ၏ တနင်္ဂနွေနေ့ (ミラーさんの日曜日)',
+                jpFurigana: 'ミラーさんは まいにち じゅうじに ねます。でも、にちようびは じゅうにじに ねます。にちようびの あさ、ともだちと テニスを します。ごごは としょかんで にほんごを べんきょうします。',
+                jpKanji: 'ミラーさんは毎日10時に寝ます。でも、日曜日は12時に寝ます。日曜日の朝、友達とテニスをします。午後は図書館で日本語を勉強します。',
+                speak: 'ミラーさんはまいにちじゅうじにねます。でも、にちようびはじゅうにじにねます。にちようびのあさ、ともだちとテニスをします。ごごはとしょかんでにほんごをべんきょうします。',
+                myMeaning: 'မီလာသည် နေ့တိုင်း ၁၀ နာရီတွင် အိပ်ပါသည်။ သို့သော် တနင်္ဂနွေနေ့တွင် ၁၂ နာရီမှ အိပ်ပါသည်။ တနင်္ဂနွေနေ့ မနက်ပိုင်းတွင် သူငယ်ချင်းနှင့် တင်းနစ်ကစားပါသည်။ နေ့လယ်ပိုင်းတွင် စာကြည့်တိုက်၌ ဂျပန်စာ လေ့လာပါသည်။',
+                question: 'မီလာသည် တနင်္ဂနွေနေ့ နေ့လယ်ပိုင်းတွင် ဘာလုပ်သနည်း။',
+                options: [
+                    { text: 'သူငယ်ချင်းနှင့် တင်းနစ်ကစားသည်', isCorrect: false },
+                    { text: 'စာကြည့်တိုက်တွင် ဂျပန်စာ လေ့လာသည်', isCorrect: true },
+                    { text: '၁၀ နာရီတွင် အိပ်ရာဝင်သည်', isCorrect: false }
+                ],
+                explanation: 'စာပိုဒ်ထဲတွင် "午後は図書館で日本語を勉強します" (နေ့လယ်ပိုင်းတွင် စာကြည့်တိုက်၌ ဂျပန်စာ လေ့လာပါသည်) ဟု ပါရှိပါသည်။'
+            },
+            {
+                id: 'R2',
+                title: 'စာဖတ်ခန်း (၂) — စာအုပ်ဆိုင် ကြော်ငြာ (本屋のお知らせ)',
+                jpFurigana: 'さくらほんやは げつようびから どようびまで じゅうじから はちじまで です。にちようびは やすみです。えきの まえに あります。',
+                jpKanji: 'さくら本屋は月曜日から土曜日まで10時から8時までです。日曜日は休みです。駅の前にあります。',
+                speak: 'さくらほんやはげつようびからどようびまでじゅうじからはちじまでです。にちようびはやすみです。えきのまえにあります。',
+                myMeaning: 'ဆာကူရာ စာအုပ်ဆိုင်သည် တနင်္လာနေ့မှ စနေနေ့အထိ မနက် ၁၀ နာရီမှ ည ၈ နာရီအထိ ဖွင့်ပါသည်။ တနင်္ဂနွေနေ့သည် ဆိုင်ပိတ်ရက် ဖြစ်ပါသည်။ ဘူတာရုံ၏ အရှေ့တွင် ရှိပါသည်။',
+                question: 'ဆာကူရာ စာအုပ်ဆိုင်သည် ဘယ်နေ့တွင် ဆိုင်ပိတ်သနည်း။',
+                options: [
+                    { text: 'စနေနေ့ (土曜日)', isCorrect: false },
+                    { text: 'တနင်္လာနေ့ (月曜日)', isCorrect: false },
+                    { text: 'တနင်္ဂနွေနေ့ (日曜日)', isCorrect: true }
+                ],
+                explanation: '"日曜日は休みです" (တနင်္ဂနွေနေ့သည် ဆိုင်ပိတ်ရက် ဖြစ်ပါသည်) ဟု ဖော်ပြထားပါသည်။'
+            }
+        ];
+
+        const LISTENING_DIALOGUES = [
+            {
+                id: 'L1',
+                title: 'နားထောင်လေ့ကျင့်ခန်း (၁) — တွေ့ဆုံမည့်အချိန်',
+                speakScript: 'あした なんじに あいますか。 じゅうじはんに えきで あいましょう。 わかりました。じゅうじはんですね。',
+                transcriptJp: 'A: あした 何時に 会いますか。(မနက်ဖြန် ဘယ်နှနာရီ တွေ့ကြမလဲ)\nB: 10時半に 駅で 会いましょう。(၁၀ နာရီခွဲ ဘူတာရုံမှာ တွေ့ကြစို့)\nA: わかりました。10時半ですね。(နားလည်ပါပြီ။ ၁၀ နာရီခွဲနော်)',
+                question: 'သူတို့ နှစ်ယောက် ဘယ်အချိန် တွေ့ကြမှာလဲ။',
+                options: [
+                    { text: '၁၀ နာရီတိတိ (10:00)', isCorrect: false },
+                    { text: '၁၀ နာရီခွဲ (10:30)', isCorrect: true },
+                    { text: '၁၁ နာရီခွဲ (11:30)', isCorrect: false }
+                ]
+            },
+            {
+                id: 'L2',
+                title: 'နားထောင်လေ့ကျင့်ခန်း (၂) — ပန်းသီး ဈေးနှုန်း',
+                speakScript: 'すみません、この リンゴは いくら ですか。 みっつで さんびゃくえん です。 じゃあ、みっつ ください。',
+                transcriptJp: 'A: すみません、この リンゴは いくら ですか。(တစ်ဆိတ်လောက်၊ ဒီပန်းသီး ဘယ်လောက်လဲ)\nB: 3つで 300円 です。(၃ လုံးကို ယန်း ၃၀၀ ပါ)\nA: じゃあ、3つ ください。(ဒါဆိုရင် ၃ လုံး ပေးပါ)',
+                question: 'ပန်းသီး ၃ လုံးလျှင် ဘယ်လောက် ကျသင့်သနည်း။',
+                options: [
+                    { text: 'ယန်း ၁၀၀ (100円)', isCorrect: false },
+                    { text: 'ယန်း ၂၀၀ (200円)', isCorrect: false },
+                    { text: 'ယန်း ၃၀၀ (300円)', isCorrect: true }
+                ]
+            }
+        ];
+
+        /**
+         * 6. STORAGE STATE: SCORE, STREAK, MISTAKE BANK & BOOKMARKS
+         */
+        let appState = {
+            score: 0,
+            streak: 0,
+            questionCount: 0,
+            speakCount: 0,
+            dailyStreak: 1,
+            lastVisitDate: '',
+            mistakes: [],
+            bookmarks: []
+        };
+
+        function loadAppState() {
+            try {
+                const saved = localStorage.getItem('jlpt_n5_esw_state_v1');
+                if (saved) {
+                    appState = { ...appState, ...JSON.parse(saved) };
+                }
+            } catch (e) {}
+
+            // Update Daily Streak
+            const today = new Date().toISOString().slice(0, 10);
+            if (appState.lastVisitDate !== today) {
+                if (appState.lastVisitDate) {
+                    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+                    appState.dailyStreak = (appState.lastVisitDate === yesterday) ? appState.dailyStreak + 1 : 1;
+                } else {
+                    appState.dailyStreak = 1;
+                }
+                appState.lastVisitDate = today;
+                saveAppState();
+            }
+            updateDashboardBadges();
+        }
+
+        function saveAppState() {
+            try {
+                localStorage.setItem('jlpt_n5_esw_state_v1', JSON.stringify(appState));
+            } catch (e) {}
+            updateDashboardBadges();
+        }
+
+        function updateDashboardBadges() {
+            document.getElementById('header-streak-badge').textContent = `🔥 ${appState.dailyStreak} Day Streak`;
+            document.getElementById('quiz-total-score').textContent = appState.score;
+            document.getElementById('quiz-streak').textContent = appState.streak;
+            document.getElementById('mistake-count-badge').textContent = appState.mistakes.length;
+            document.getElementById('bookmark-count-badge').textContent = appState.bookmarks.length;
+        }
+
+        function addMistakeItem(prompt, correctAns, explanation) {
+            if (!appState.mistakes.some(m => m.prompt === prompt)) {
+                appState.mistakes.unshift({ prompt, correctAns, explanation });
+                if (appState.mistakes.length > 40) appState.mistakes.pop();
+                saveAppState();
+            }
+        }
+
+        function clearMistakeBank() {
+            appState.mistakes = [];
+            saveAppState();
+            renderMistakeBank();
+        }
+
+        function toggleBookmarkItem(itemObj) {
+            const idx = appState.bookmarks.findIndex(b => b.id === itemObj.id);
+            if (idx !== -1) {
+                appState.bookmarks.splice(idx, 1);
+            } else {
+                appState.bookmarks.unshift(itemObj);
+            }
+            saveAppState();
+        }
+
+        function isBookmarked(id) {
+            return appState.bookmarks.some(b => b.id === id);
+        }
+
+        /**
+         * 7. TEXT-TO-SPEECH (TTS) ENGINE WITH SPEED TOGGLE & UNLOCK
+         */
+        let jaVoice = null;
+        let globalSpeechRate = 1.0;
+        const ttsSupported = 'speechSynthesis' in window;
+
+        function loadJapaneseVoice() {
+            if (!ttsSupported) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (voices.length > 0) {
+                jaVoice = voices.find(v => v.lang === 'ja-JP' || v.lang === 'ja_JP') ||
+                          voices.find(v => v.lang.toLowerCase().startsWith('ja'));
+            }
+        }
+
+        if (ttsSupported) {
+            loadJapaneseVoice();
+            if (window.speechSynthesis.onvoiceschanged !== undefined) {
+                window.speechSynthesis.onvoiceschanged = loadJapaneseVoice;
+            }
+        }
+
+        function toggleSpeechRate() {
+            globalSpeechRate = globalSpeechRate === 1.0 ? 0.65 : 1.0;
+            document.getElementById('speed-toggle-btn').textContent = globalSpeechRate === 1.0 ? '1.0x' : '0.65x';
+            showTtsBanner(
+                globalSpeechRate === 1.0
+                    ? 'အသံနှုန်းကို ပုံမှန် (1.0x) သို့ ပြောင်းလဲလိုက်ပါပြီ။'
+                    : 'အသံနှုန်းကို အနှေး (0.65x) သို့ ပြောင်းလဲလိုက်ပါပြီ။',
+                false
+            );
+        }
+
+        function showTtsBanner(msg, isWarning = false) {
+            const banner = document.getElementById('tts-banner');
+            const msgEl = document.getElementById('tts-banner-msg');
+            msgEl.textContent = msg;
+            banner.classList.remove('hidden', 'bg-amber-50', 'text-amber-950', 'bg-teal-50', 'text-teal-950');
+            banner.classList.add(isWarning ? 'bg-amber-50' : 'bg-teal-50', isWarning ? 'text-amber-950' : 'text-teal-950');
+        }
+
+        function unlockAndTestAudio() {
+            if (!ttsSupported) {
+                showTtsBanner('သင့်ဖုန်း Browser တွင် အသံဖတ်စနစ် (Web Speech API) မပံ့ပိုးပါ။ Google Chrome ဖြင့် ဖွင့်ကြည့်ပါ။', true);
+                return;
+            }
+            loadJapaneseVoice();
+            document.getElementById('audio-status-text').textContent = 'ဖွင့်ပြီး';
+            speakJapanese('こんにちは', globalSpeechRate, () => {
+                if (!jaVoice) {
+                    showTtsBanner('သတိပြုရန်: ဖုန်း Setting > Text-to-Speech တွင် Japanese အသံဖိုင် ထည့်သွင်းထားမှ ဂျပန်အသံ ပီသစွာ ထွက်ပါမည်။', true);
+                } else {
+                    showTtsBanner('ဂျပန်အသံထွက်စနစ် အဆင်သင့်ဖြစ်ပါပြီ ("ခွန်းနိချိဝ")။', false);
+                }
+            });
+        }
+
+        function speakJapanese(text, rateOverride = null, onStartCallback = null) {
+            if (!ttsSupported) {
+                showTtsBanner('ဤ Browser တွင် အသံဖတ်စနစ် အသုံးပြု၍မရပါ။', true);
+                return;
+            }
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ja-JP';
+                utterance.rate = rateOverride !== null ? rateOverride : globalSpeechRate;
+                utterance.pitch = 1.0;
+
+                if (!jaVoice) loadJapaneseVoice();
+                if (jaVoice) utterance.voice = jaVoice;
+
+                utterance.onstart = () => { if (onStartCallback) onStartCallback(); };
+                utterance.onerror = (e) => {
+                    if (e.error !== 'interrupted' && e.error !== 'canceled') {
+                        showTtsBanner('အသံထွက်ရာတွင် အခက်အခဲရှိနေပါသည်။ ဖုန်းအသံတိုး/ကျယ် နှင့် Japanese TTS ကို စစ်ဆေးပါ။', true);
+                    }
+                };
+
+                window.speechSynthesis.speak(utterance);
+            } catch (err) {
+                console.error('TTS Error:', err);
+            }
+        }
+
+        function stopAudio() {
+            if (ttsSupported) window.speechSynthesis.cancel();
+        }
+
+        /**
+         * 8. NAVIGATION & GLOBAL FURIGANA TOGGLE
+         */
+        let currentTab = 'kana';
+        let currentKanaType = 'hiragana';
+        let selectedKanaObj = KANA_DATA.hiragana[0];
+        let showFurigana = true;
+        let currentKanjiCat = 'all';
+        let currentLessonCat = 'all';
+
+        function toggleFurigana() {
+            showFurigana = !showFurigana;
+            document.querySelectorAll('.furigana-label').forEach(el => {
+                el.textContent = showFurigana ? 'Furigana: ဖွင့်' : 'Furigana: ပိတ်';
+            });
+            document.querySelectorAll('.furigana-icon').forEach(el => {
+                el.textContent = showFurigana ? '👁️' : '🙈';
+            });
+            renderKanjiCards(currentKanjiCat);
+            renderLessons(currentLessonCat);
+            renderReadingPassages();
+        }
+
+        function switchTab(tabName) {
+            currentTab = tabName;
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-teal-600', 'font-bold', 'border-teal-600', 'bg-teal-50/50');
+                btn.classList.add('text-slate-600', 'border-transparent');
+            });
+            const activeNav = document.getElementById(`nav-${tabName}`);
+            activeNav.classList.remove('text-slate-600', 'border-transparent');
+            activeNav.classList.add('text-teal-600', 'font-bold', 'border-teal-600', 'bg-teal-50/50');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (tabName === 'write') {
+                setTimeout(resizeCanvas, 50);
+            } else if (tabName === 'quiz') {
+                if (!currentQuizQuestion) generateNewQuestion();
+                renderMistakeBank();
+                renderBookmarkList();
+            }
+        }
+
+        /**
+         * 9. SECTION 1: KANA & ADVANCED KANA
+         */
+        function switchKanaType(type) {
+            currentKanaType = type;
+            const inactiveCls = 'py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all text-slate-600 hover:bg-slate-100';
+            const activeCls = 'py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all bg-teal-600 text-white shadow-xs';
+
+            document.getElementById('btn-hiragana').className = type === 'hiragana' ? activeCls : inactiveCls;
+            document.getElementById('btn-katakana').className = type === 'katakana' ? activeCls : inactiveCls;
+            document.getElementById('btn-advanced').className = type === 'advanced' ? activeCls : inactiveCls;
+
+            const basicView = document.getElementById('basic-kana-view');
+            const advView = document.getElementById('advanced-kana-view');
+
+            if (type === 'advanced') {
+                basicView.classList.add('hidden');
+                advView.classList.remove('hidden');
+                renderAdvancedKana('dakuten');
+            } else {
+                advView.classList.add('hidden');
+                basicView.classList.remove('hidden');
+                selectedKanaObj = KANA_DATA[type][0];
+                updateDetailCard(selectedKanaObj);
+                renderKanaGrid();
+            }
+        }
+
+        function updateDetailCard(item) {
+            selectedKanaObj = item;
+            document.getElementById('detail-char').textContent = item.char;
+            document.getElementById('detail-myanmar').textContent = item.my;
+            document.getElementById('detail-romaji').textContent = item.romaji;
+            document.getElementById('detail-hint').textContent = `💡 မှတ်နည်း: ${item.hint}`;
+
+            const bmBtn = document.getElementById('kana-bookmark-btn');
+            const saved = isBookmarked(`KANA-${item.char}`);
+            bmBtn.textContent = saved ? '⭐' : '☆';
+            bmBtn.className = saved
+                ? 'p-2.5 rounded-xl bg-amber-100 text-amber-600 text-lg active:scale-95 shrink-0'
+                : 'p-2.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-500 text-lg active:scale-95 shrink-0';
+        }
+
+        function toggleBookmarkCurrentKana() {
+            if (!selectedKanaObj) return;
+            toggleBookmarkItem({
+                id: `KANA-${selectedKanaObj.char}`,
+                type: 'အက္ခရာ',
+                jp: selectedKanaObj.char,
+                speak: selectedKanaObj.char,
+                my: `${selectedKanaObj.my} (${selectedKanaObj.romaji})`,
+                meaning: selectedKanaObj.hint
+            });
+            updateDetailCard(selectedKanaObj);
+        }
+
+        function speakCurrentKana() {
+            if (selectedKanaObj) speakJapanese(selectedKanaObj.char);
+        }
+
+        function openCurrentKanaInPad() {
+            if (selectedKanaObj) openCharInHandwriting(selectedKanaObj.char);
+        }
+
+        function openCurrentKanaMicCheck() {
+            if (!selectedKanaObj) return;
+            openMicModal({
+                jp: selectedKanaObj.char,
+                speakText: selectedKanaObj.char,
+                acceptedList: getEquivalentReadings(selectedKanaObj.char),
+                myPhonetic: `${selectedKanaObj.my} (${selectedKanaObj.romaji})`,
+                meaning: selectedKanaObj.hint
+            });
+        }
+
+        function renderKanaGrid() {
+            const grid = document.getElementById('kana-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            KANA_DATA[currentKanaType].forEach(item => {
+                if (!item) {
+                    const spacer = document.createElement('div');
+                    spacer.className = 'rounded-2xl bg-slate-200/40 border border-dashed border-slate-300/70 min-h-[72px]';
+                    grid.appendChild(spacer);
+                    return;
+                }
+
+                const isSelected = selectedKanaObj && selectedKanaObj.char === item.char;
+                const tile = document.createElement('button');
+                tile.type = 'button';
+                tile.className = `flex flex-col items-center justify-center p-1.5 rounded-2xl border transition-all active:scale-95 min-h-[72px] ${
+                    isSelected
+                        ? 'bg-teal-50 border-teal-600 ring-2 ring-teal-500/30 shadow-xs'
+                        : 'bg-white border-slate-200 hover:border-teal-400 shadow-2xs'
+                }`;
+
+                tile.innerHTML = `
+                    <span class="font-jp font-bold text-2xl sm:text-3xl text-navy-900 leading-tight">${item.char}</span>
+                    <span class="text-xs font-bold text-teal-700 mt-0.5 leading-tight">${item.my}</span>
+                    <span class="text-[10px] text-slate-400 font-semibold">${item.romaji}</span>
+                `;
+
+                tile.onclick = () => {
+                    updateDetailCard(item);
+                    renderKanaGrid();
+                    speakJapanese(item.char);
+                };
+
+                grid.appendChild(tile);
+            });
+        }
+
+        function renderAdvancedKana(subType, btnEl = null) {
+            if (btnEl) {
+                document.querySelectorAll('.adv-cat-btn').forEach(b => {
+                    b.className = 'adv-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200';
+                });
+                btnEl.className = 'adv-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-navy-900 text-white shadow-xs';
+            }
+
+            const container = document.getElementById('advanced-kana-content');
+            const data = ADVANCED_KANA_DATA[subType];
+            let html = `
+                <div class="bg-teal-50 border border-teal-200 rounded-2xl p-3.5">
+                    <h3 class="font-bold text-sm sm:text-base text-navy-900">${data.title}</h3>
+                    <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">${data.desc}</p>
+                </div>
+            `;
+
+            if (subType === 'dakuten') {
+                data.rows.forEach(row => {
+                    html += `
+                        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-2xs space-y-2">
+                            <p class="text-xs font-bold text-slate-500 px-1">${row.base}</p>
+                            <div class="gojuon-grid">
+                                ${row.items.map(it => `
+                                    <button type="button" onclick="speakJapanese('${it.speak}')" class="flex flex-col items-center justify-center p-2 rounded-xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-500 active:scale-95 transition-all">
+                                        <span class="font-jp font-bold text-sm sm:text-base text-navy-900">${it.char}</span>
+                                        <span class="text-xs font-bold text-teal-700 mt-0.5">${it.my}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+            } else if (subType === 'yoon') {
+                html += `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">`;
+                data.combos.forEach(c => {
+                    html += `
+                        <button type="button" onclick="speakJapanese('${c.speak}')" class="bg-white p-3 rounded-2xl border border-slate-200 hover:border-teal-500 active:scale-95 text-left transition-all shadow-2xs">
+                            <div class="flex items-center justify-between">
+                                <span class="font-jp font-bold text-base sm:text-lg text-navy-900">${c.combo}</span>
+                                <span class="text-sm">🔊</span>
+                            </div>
+                            <div class="text-xs sm:text-sm font-bold text-teal-700 mt-0.5">${c.my}</div>
+                            <div class="text-[11px] text-slate-500 mt-1 truncate">ဥပမာ: ${c.ex}</div>
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+            } else if (subType === 'sokuon') {
+                data.comparisons.forEach(comp => {
+                    html += `
+                        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs space-y-2.5">
+                            <span class="inline-block text-xs font-bold text-teal-800 bg-teal-50 px-2.5 py-1 rounded-lg">${comp.label}</span>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" onclick="speakJapanese('${comp.jp1}')" class="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-navy-900 active:scale-95 text-center">
+                                    <div class="text-[11px] text-slate-500">っ မပါ (ပုံမှန်)</div>
+                                    <div class="font-jp font-bold text-lg sm:text-xl text-navy-900 mt-0.5">${comp.jp1} 🔊</div>
+                                    <div class="text-xs font-bold text-slate-700 mt-1">${comp.my1}</div>
+                                </button>
+                                <button type="button" onclick="speakJapanese('${comp.jp2}')" class="p-3 rounded-xl bg-teal-50/70 border border-teal-300 hover:border-teal-600 active:scale-95 text-center">
+                                    <div class="text-[11px] text-teal-800 font-bold">っ အသေးပါ (အသံဆောင့်)</div>
+                                    <div class="font-jp font-bold text-lg sm:text-xl text-navy-900 mt-0.5">${comp.jp2} 🔊</div>
+                                    <div class="text-xs font-bold text-teal-800 mt-1">${comp.my2}</div>
+                                </button>
+                            </div>
+                            <p class="text-xs text-slate-600">💡 ${comp.note}</p>
+                        </div>
+                    `;
+                });
+            } else if (subType === 'choon') {
+                data.examples.forEach(ex => {
+                    html += `
+                        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs flex items-center justify-between gap-3">
+                            <div>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${ex.type}</span>
+                                <div class="font-jp font-bold text-lg sm:text-xl text-navy-900 mt-1">${ex.jp}</div>
+                                <div class="text-xs sm:text-sm font-bold text-teal-700">${ex.my} — <span class="text-slate-800">${ex.meaning}</span></div>
+                                <p class="text-xs text-slate-500 mt-1">💡 ${ex.rule}</p>
+                            </div>
+                            <div class="flex flex-col gap-1.5 shrink-0">
+                                <button type="button" onclick="speakJapanese('${ex.jp}')" class="p-2.5 rounded-xl bg-navy-900 text-white active:scale-95 text-xs">🔊</button>
+                                <button type="button" onclick="openMicModal({ jp: '${ex.jp}', speakText: '${ex.jp}', acceptedList: ['${ex.jp}'], myPhonetic: '${ex.my}', meaning: '${ex.meaning}' })" class="p-2.5 rounded-xl bg-rose-600 text-white active:scale-95 text-xs">🎤</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            container.innerHTML = html;
+        }
+
+        /**
+         * 10. SECTION 2: 30 ESSENTIAL N5 KANJI CARDS
+         */
+        function filterKanji(cat, btnEl) {
+            currentKanjiCat = cat;
+            document.querySelectorAll('.kanji-cat-btn').forEach(b => {
+                b.className = 'kanji-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200';
+            });
+            btnEl.className = 'kanji-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-navy-900 text-white shadow-xs';
+            renderKanjiCards(cat);
+        }
+
+        function toggleKanjiBookmark(kanjiChar) {
+            const kObj = N5_KANJI_DATA.find(k => k.kanji === kanjiChar);
+            if (!kObj) return;
+            toggleBookmarkItem({
+                id: `KANJI-${kObj.kanji}`,
+                type: 'N5 Kanji',
+                jp: `${kObj.kanji} (${kObj.examples[0].word})`,
+                speak: kObj.examples[0].reading,
+                my: `Kun: ${kObj.kun} | On: ${kObj.on}`,
+                meaning: kObj.meaning
+            });
+            renderKanjiCards(currentKanjiCat);
+        }
+
+        function openKanjiMicCheck(kanjiChar) {
+            const kObj = N5_KANJI_DATA.find(k => k.kanji === kanjiChar);
+            if (!kObj) return;
+            const ex1 = kObj.examples[0];
+            const accepted = [kObj.kanji, ex1.word, ex1.reading];
+            if (kObj.examples[1]) accepted.push(kObj.examples[1].word, kObj.examples[1].reading);
+
+            openMicModal({
+                jp: `${ex1.word} (${ex1.reading})`,
+                speakText: ex1.reading,
+                acceptedList: accepted,
+                myPhonetic: ex1.my,
+                meaning: `${kObj.kanji} = ${kObj.meaning} / ဥပမာ: ${ex1.meaning}`
+            });
+        }
+
+        function renderKanjiCards(cat = 'all') {
+            const container = document.getElementById('kanji-container');
+            container.innerHTML = '';
+
+            const list = cat === 'all' ? N5_KANJI_DATA : N5_KANJI_DATA.filter(k => k.cat === cat);
+
+            list.forEach(item => {
+                const saved = isBookmarked(`KANJI-${item.kanji}`);
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl p-4 shadow-2xs border border-slate-200 space-y-3';
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2.5">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-teal-50 border-2 border-teal-600 flex flex-col items-center justify-center shrink-0">
+                                <span class="font-jp font-bold text-4xl sm:text-5xl text-navy-900 leading-none">${item.kanji}</span>
+                                <span class="text-[10px] font-bold text-teal-800 mt-1">${item.strokes} strokes</span>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${item.catLabel}</span>
+                                <h3 class="text-base sm:text-lg font-bold text-navy-900 mt-1">${item.meaning}</h3>
+                                <div class="text-xs text-slate-700 mt-1 space-y-0.5">
+                                    <div><span class="font-bold text-teal-700">Kun:</span> ${item.kun}</div>
+                                    <div><span class="font-bold text-navy-900">On:</span> ${item.on}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-1.5 shrink-0">
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="toggleKanjiBookmark('${item.kanji}')" class="px-2 py-1.5 rounded-xl ${saved ? 'bg-amber-100 text-amber-600' : 'bg-slate-100 text-slate-500'} text-xs font-bold active:scale-95" title="မှတ်သားရန်">
+                                    ${saved ? '⭐' : '☆'}
+                                </button>
+                                <button type="button" onclick="openKanjiMicCheck('${item.kanji}')" class="px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold flex items-center gap-1">
+                                    <span>🎤</span>
+                                </button>
+                            </div>
+                            <button type="button" onclick="openCharInHandwriting('${item.kanji}')" class="px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1">
+                                <span>✍️</span>
+                                <span>ရေးကျင့်</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-amber-950 leading-relaxed">
+                        🎨 <strong>ရုပ်ပုံတွဲမှတ်နည်း:</strong> ${item.mnemonic}
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${item.examples.map(ex => `
+                            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="min-w-0">
+                                    <div class="font-jp font-bold text-base text-navy-900 truncate">
+                                        ${ex.word}
+                                        ${showFurigana ? `<span class="text-xs font-normal text-teal-700 ml-1">(${ex.reading})</span>` : `<span class="text-[11px] text-slate-400 ml-1">[ဖုံးထားသည်]</span>`}
+                                    </div>
+                                    <div class="text-xs font-bold text-teal-700">${showFurigana ? ex.my : '•••'}</div>
+                                    <div class="text-xs text-slate-700 truncate">${ex.meaning}</div>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" onclick="speakJapanese('${ex.reading}')" class="p-2 rounded-xl bg-navy-900 hover:bg-navy-800 active:scale-95 text-white text-xs">🔊</button>
+                                    <button type="button" onclick="openMicModal({ jp: '${ex.word} (${ex.reading})', speakText: '${ex.reading}', acceptedList: ['${ex.word}', '${ex.reading}'], myPhonetic: '${ex.my}', meaning: '${ex.meaning}' })" class="p-2 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs">🎤</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        /**
+         * 11. SECTION 3: INTERACTIVE HANDWRITING PAD
+         */
+        let practiceCharsList = null;
+        function getAllPracticeChars() {
+            if (!practiceCharsList) {
+                const hira = KANA_DATA.hiragana.filter(Boolean).map(k => ({ char: k.char, my: k.my, sub: k.romaji, type: 'Hiragana' }));
+                const kata = KANA_DATA.katakana.filter(Boolean).map(k => ({ char: k.char, my: k.my, sub: k.romaji, type: 'Katakana' }));
+                const kanji = N5_KANJI_DATA.map(k => ({ char: k.kanji, my: k.meaning, sub: `${k.strokes} strokes`, type: 'Kanji' }));
+                practiceCharsList = [...hira, ...kata, ...kanji];
+            }
+            return practiceCharsList;
+        }
+
+        let currentWriteIndex = 0;
+        let canvas, ctx;
+        let isDrawing = false;
+        let strokes = [];
+        let currentStroke = [];
+        let brushColor = '#0f172a';
+        let brushWidth = 10;
+
+        function initHandwritingPad() {
+            const select = document.getElementById('write-char-select');
+            const list = getAllPracticeChars();
+            select.innerHTML = list.map((item, idx) =>
+                `<option value="${idx}">${item.char} — ${item.my} (${item.type})</option>`
+            ).join('');
+
+            canvas = document.getElementById('drawing-canvas');
+            ctx = canvas.getContext('2d');
+
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', endDraw);
+            canvas.addEventListener('mouseleave', endDraw);
+
+            canvas.addEventListener('touchstart', startDraw, { passive: false });
+            canvas.addEventListener('touchmove', draw, { passive: false });
+            canvas.addEventListener('touchend', endDraw);
+            canvas.addEventListener('touchcancel', endDraw);
+
+            window.addEventListener('resize', () => {
+                if (currentTab === 'write') resizeCanvas();
+            });
+
+            updateWriteCharacterUI();
+        }
+
+        function resizeCanvas() {
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (rect.width === 0) return;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            redrawCanvas();
+        }
+
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function startDraw(e) {
+            if (e.cancelable) e.preventDefault();
+            isDrawing = true;
+            const pos = getPointerPos(e);
+            currentStroke = [{ x: pos.x, y: pos.y, color: brushColor, width: brushWidth }];
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            if (e.cancelable) e.preventDefault();
+            const pos = getPointerPos(e);
+            currentStroke.push({ x: pos.x, y: pos.y, color: brushColor, width: brushWidth });
+            redrawCanvas();
+        }
+
+        function endDraw() {
+            if (!isDrawing) return;
+            isDrawing = false;
+            if (currentStroke.length > 0) {
+                strokes.push(currentStroke);
+                currentStroke = [];
+            }
+        }
+
+        function redrawCanvas() {
+            if (!canvas || !ctx) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            ctx.clearRect(0, 0, rect.width, rect.height);
+
+            const watermark = document.getElementById('watermark-guide');
+            const showGuide = document.getElementById('toggle-watermark').checked;
+            watermark.style.opacity = showGuide ? '1' : '0';
+
+            const allStrokes = isDrawing ? [...strokes, currentStroke] : strokes;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            allStrokes.forEach(stroke => {
+                if (stroke.length === 0) return;
+                ctx.strokeStyle = stroke[0].color;
+                ctx.lineWidth = stroke[0].width || 10;
+                ctx.beginPath();
+                if (stroke.length === 1) {
+                    ctx.arc(stroke[0].x, stroke[0].y, (stroke[0].width || 10) / 2, 0, Math.PI * 2);
+                    ctx.fillStyle = stroke[0].color;
+                    ctx.fill();
+                } else {
+                    ctx.moveTo(stroke[0].x, stroke[0].y);
+                    for (let i = 1; i < stroke.length; i++) {
+                        ctx.lineTo(stroke[i].x, stroke[i].y);
+                    }
+                    ctx.stroke();
+                }
+            });
+        }
+
+        function clearCanvas() {
+            strokes = [];
+            currentStroke = [];
+            redrawCanvas();
+        }
+
+        function undoStroke() {
+            strokes.pop();
+            redrawCanvas();
+        }
+
+        function setBrushColor(color, btnEl) {
+            brushColor = color;
+            document.querySelectorAll('.color-btn').forEach(b => {
+                b.classList.remove('ring-2', 'ring-offset-2', 'ring-teal-600');
+            });
+            btnEl.classList.add('ring-2', 'ring-offset-2', 'ring-teal-600');
+        }
+
+        function setBrushSize(sz, btnEl) {
+            brushWidth = sz;
+            document.querySelectorAll('.size-btn').forEach(b => {
+                b.className = 'size-btn px-2 py-1 rounded-lg text-slate-600';
+            });
+            btnEl.className = 'size-btn px-2 py-1 rounded-lg bg-white text-navy-900 shadow-2xs';
+        }
+
+        function updateWriteCharacterUI() {
+            const list = getAllPracticeChars();
+            const item = list[currentWriteIndex];
+            document.getElementById('write-char-select').value = currentWriteIndex;
+            document.getElementById('watermark-guide').textContent = item.char;
+            document.getElementById('write-myanmar-label').textContent = `${item.my} (${item.sub})`;
+            clearCanvas();
+        }
+
+        function openCharInHandwriting(targetChar) {
+            const list = getAllPracticeChars();
+            const idx = list.findIndex(k => k.char === targetChar);
+            if (idx !== -1) {
+                currentWriteIndex = idx;
+                updateWriteCharacterUI();
+            }
+            switchTab('write');
+        }
+
+        function selectWriteCharFromDropdown(idx) {
+            currentWriteIndex = parseInt(idx, 10);
+            updateWriteCharacterUI();
+            speakWriteChar();
+        }
+
+        function prevWriteChar() {
+            const list = getAllPracticeChars();
+            currentWriteIndex = (currentWriteIndex - 1 + list.length) % list.length;
+            updateWriteCharacterUI();
+            speakWriteChar();
+        }
+
+        function nextWriteChar() {
+            const list = getAllPracticeChars();
+            currentWriteIndex = (currentWriteIndex + 1) % list.length;
+            updateWriteCharacterUI();
+            speakWriteChar();
+        }
+
+        function speakWriteChar() {
+            const list = getAllPracticeChars();
+            const item = list[currentWriteIndex];
+            if (item.type === 'Kanji') {
+                const kObj = N5_KANJI_DATA.find(k => k.kanji === item.char);
+                speakJapanese(kObj ? kObj.examples[0].reading : item.char);
+            } else {
+                speakJapanese(item.char);
+            }
+        }
+
+        function openWriteCharMicCheck() {
+            const list = getAllPracticeChars();
+            const item = list[currentWriteIndex];
+            if (item.type === 'Kanji') {
+                openKanjiMicCheck(item.char);
+            } else {
+                openMicModal({
+                    jp: item.char,
+                    speakText: item.char,
+                    acceptedList: getEquivalentReadings(item.char),
+                    myPhonetic: `${item.my} (${item.sub})`,
+                    meaning: `${item.type} စာလုံး အသံထွက်လေ့ကျင့်ခြင်း`
+                });
+            }
+        }
+
+        /**
+         * 12. SECTION 4: MINNA NO NIHONGO N5 LESSONS (1-25) + SURVIVAL JAPANESE
+         */
+        function filterLessons(cat, btnEl) {
+            currentLessonCat = cat;
+            document.querySelectorAll('.lesson-cat-btn').forEach(b => {
+                b.className = 'lesson-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200';
+            });
+            btnEl.className = 'lesson-cat-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-navy-900 text-white shadow-xs';
+            renderLessons(cat);
+        }
+
+        function toggleLessonBookmark(lessonId) {
+            const lObj = N5_LESSONS.find(l => l.id === lessonId);
+            if (!lObj) return;
+            toggleBookmarkItem({
+                id: `LESSON-${lObj.id}`,
+                type: lObj.badge,
+                jp: lObj.jpKanji,
+                speak: lObj.speak,
+                my: lObj.myPhonetic,
+                meaning: lObj.myMeaning
+            });
+            renderLessons(currentLessonCat);
+        }
+
+        function openLessonMicCheck(lessonId) {
+            const lesson = N5_LESSONS.find(l => l.id === lessonId);
+            if (!lesson) return;
+            openMicModal({
+                jp: showFurigana ? lesson.jp : lesson.jpKanji,
+                speakText: lesson.speak,
+                acceptedList: [lesson.speak, lesson.jp, lesson.jpKanji],
+                myPhonetic: lesson.myPhonetic,
+                meaning: lesson.myMeaning
+            });
+        }
+
+        function renderLessons(cat = 'all') {
+            const container = document.getElementById('lessons-container');
+            container.innerHTML = '';
+
+            N5_LESSONS.forEach(lesson => {
+                if (cat !== 'all' && lesson.group !== cat) return;
+                const saved = isBookmarked(`LESSON-${lesson.id}`);
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl p-4 shadow-2xs border border-slate-200 space-y-2.5';
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200">
+                            ${lesson.badge}
+                        </span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="toggleLessonBookmark('${lesson.id}')" class="px-2 py-1.5 rounded-xl ${saved ? 'bg-amber-100 text-amber-600' : 'bg-slate-100 text-slate-500'} text-xs font-bold active:scale-95" title="မှတ်သားရန်">
+                                ${saved ? '⭐' : '☆'}
+                            </button>
+                            <button type="button" onclick="speakJapanese('${lesson.speak}', 1.0)" class="px-2.5 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 active:scale-95 text-white text-xs font-bold flex items-center gap-1">
+                                <span>🔊</span> ပုံမှန်
+                            </button>
+                            <button type="button" onclick="speakJapanese('${lesson.speak}', 0.65)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 border border-slate-300 text-xs font-bold flex items-center gap-1">
+                                <span>🐢</span> အနှေး
+                            </button>
+                            <button type="button" onclick="openLessonMicCheck('${lesson.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold flex items-center gap-1">
+                                <span>🎤</span> စမ်းမယ်
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Grammar Pattern Formula -->
+                    <div class="bg-navy-900 text-teal-300 font-jp font-bold text-xs sm:text-sm px-3 py-2 rounded-xl">
+                        📐 ${lesson.pattern} <span class="text-white font-sans font-normal block sm:inline sm:ml-1">(${lesson.meaning})</span>
+                    </div>
+
+                    <!-- Layer 1: Japanese Sentence (Furigana Toggleable) -->
+                    <div class="font-jp font-bold text-lg sm:text-xl text-navy-900 leading-snug pt-0.5">
+                        ${showFurigana ? lesson.jp : lesson.jpKanji}
+                    </div>
+
+                    <!-- Layer 2: Burmese Phonetic -->
+                    <div class="text-xs sm:text-sm font-bold text-teal-700">
+                        🗣️ ${lesson.myPhonetic}
+                    </div>
+
+                    <!-- Layer 3: Burmese Translation -->
+                    <div class="text-sm sm:text-base font-bold text-slate-900 border-t border-slate-100 pt-2">
+                        🇲🇲 ${lesson.myMeaning}
+                    </div>
+
+                    <!-- Explanation Note -->
+                    <div class="bg-slate-50 rounded-xl px-3 py-2 text-xs text-slate-600 border border-slate-200/80 leading-relaxed">
+                        💡 ${lesson.note}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        /**
+         * 13. SECTION 5: READING & LISTENING COMPREHENSION
+         */
+        function switchRLMode(mode) {
+            const btnRead = document.getElementById('rl-btn-read');
+            const btnListen = document.getElementById('rl-btn-listen');
+            const viewRead = document.getElementById('rl-read-view');
+            const viewListen = document.getElementById('rl-listen-view');
+
+            const activeCls = 'py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all bg-teal-600 text-white shadow-xs';
+            const inactiveCls = 'py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all text-slate-600 hover:bg-slate-100';
+
+            if (mode === 'listen') {
+                btnListen.className = activeCls;
+                btnRead.className = inactiveCls;
+                viewRead.classList.add('hidden');
+                viewListen.classList.remove('hidden');
+            } else {
+                btnRead.className = activeCls;
+                btnListen.className = inactiveCls;
+                viewListen.classList.add('hidden');
+                viewRead.classList.remove('hidden');
+            }
+        }
+
+        function renderReadingPassages() {
+            const container = document.getElementById('reading-container');
+            container.innerHTML = '';
+
+            READING_PASSAGES.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl p-4 shadow-2xs border border-slate-200 space-y-3';
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <h3 class="font-bold text-sm sm:text-base text-navy-900">${p.title}</h3>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="speakJapanese('${p.speak}', 0.85)" class="px-3 py-1.5 rounded-xl bg-navy-900 text-white text-xs font-bold active:scale-95">
+                                🔊 အသံဖတ်ပြရန်
+                            </button>
+                            <button type="button" onclick="document.getElementById('trans-${p.id}').classList.toggle('hidden')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold active:scale-95">
+                                🇲🇲 ဘာသာပြန်
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 font-jp font-bold text-base sm:text-lg text-navy-900 leading-relaxed">
+                        ${showFurigana ? p.jpFurigana : p.jpKanji}
+                    </div>
+
+                    <div id="trans-${p.id}" class="hidden p-3 rounded-xl bg-teal-50 border border-teal-200 text-xs sm:text-sm text-teal-950 leading-relaxed">
+                        <strong>မြန်မာဘာသာပြန်:</strong> ${p.myMeaning}
+                    </div>
+
+                    <div class="pt-1 space-y-2">
+                        <p class="text-xs sm:text-sm font-bold text-navy-900">❓ မေးခွန်း: ${p.question}</p>
+                        <div class="grid grid-cols-1 gap-2">
+                            ${p.options.map((opt, idx) => `
+                                <button type="button" onclick="checkRLAnswer(this, ${opt.isCorrect}, '${p.id}-fb', '${p.explanation.replace(/'/g, "\\'")}')" class="text-left p-3 rounded-xl border border-slate-200 hover:border-teal-500 text-xs sm:text-sm font-semibold text-slate-800 bg-white active:scale-98">
+                                    ${idx + 1}. ${opt.text}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div id="${p.id}-fb" class="hidden p-3 rounded-xl text-xs font-bold border"></div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderListeningDialogues() {
+            const container = document.getElementById('listening-container');
+            container.innerHTML = '';
+
+            LISTENING_DIALOGUES.forEach(d => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl p-4 shadow-2xs border border-slate-200 space-y-3';
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <h3 class="font-bold text-sm sm:text-base text-navy-900">${d.title}</h3>
+                        <button type="button" onclick="document.getElementById('script-${d.id}').classList.toggle('hidden')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold active:scale-95">
+                            📄 စာသားကြည့်ရန်
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <button type="button" onclick="speakJapanese('${d.speakScript}', 0.9)" class="flex-1 py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold active:scale-95 flex items-center justify-center gap-1.5">
+                            <span>🔊</span> စကားပြော နားထောင်ရန် (Play)
+                        </button>
+                        <button type="button" onclick="speakJapanese('${d.speakScript}', 0.65)" class="py-2.5 px-3 rounded-xl bg-navy-900 text-white text-xs sm:text-sm font-bold active:scale-95">
+                            🐢 အနှေး
+                        </button>
+                    </div>
+
+                    <div id="script-${d.id}" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 whitespace-pre-line leading-relaxed font-jp">
+                        ${d.transcriptJp}
+                    </div>
+
+                    <div class="space-y-2">
+                        <p class="text-xs sm:text-sm font-bold text-navy-900">❓ မေးခွန်း: ${d.question}</p>
+                        <div class="grid grid-cols-1 gap-2">
+                            ${d.options.map((opt, idx) => `
+                                <button type="button" onclick="checkRLAnswer(this, ${opt.isCorrect}, '${d.id}-fb', 'မှန်ကန်သော အဖြေကို ရွေးချယ်နိုင်ပါသည်။ စာသားကြည့်ရန် ခလုတ်နှိပ်၍ အသေးစိတ် စစ်ဆေးနိုင်ပါသည်။')" class="text-left p-3 rounded-xl border border-slate-200 hover:border-teal-500 text-xs sm:text-sm font-semibold text-slate-800 bg-white active:scale-98">
+                                    ${idx + 1}. ${opt.text}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div id="${d.id}-fb" class="hidden p-3 rounded-xl text-xs font-bold border"></div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function checkRLAnswer(btnEl, isCorrect, fbId, explanation) {
+            const fb = document.getElementById(fbId);
+            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-950', 'border-emerald-300', 'bg-rose-50', 'text-rose-950', 'border-rose-300');
+            if (isCorrect) {
+                btnEl.classList.add('border-emerald-500', 'bg-emerald-50');
+                fb.classList.add('bg-emerald-50', 'text-emerald-950', 'border-emerald-300');
+                fb.innerHTML = `✅ <strong>မှန်ကန်ပါတယ်! (+10 မှတ်)</strong> ${explanation}`;
+                appState.score += 10;
+                saveAppState();
+            } else {
+                btnEl.classList.add('border-rose-500', 'bg-rose-50');
+                fb.classList.add('bg-rose-50', 'text-rose-950', 'border-rose-300');
+                fb.innerHTML = `❌ <strong>မှားယွင်းနေပါတယ်!</strong> စာပိုဒ် သို့မဟုတ် အသံဖိုင်ကို ပြန်စစ်ဆေးကြည့်ပါ။`;
+            }
+        }
+
+        /**
+         * 14. SECTION 6: EXAM, QUIZ, MOCK TEST, MISTAKE BANK & BOOKMARKS
+         */
+        let currentQuizQuestion = null;
+        let currentSpeakChallenge = null;
+        let quizAnswered = false;
+
+        function resetQuizProgress() {
+            appState.score = 0;
+            appState.streak = 0;
+            appState.questionCount = 0;
+            appState.speakCount = 0;
+            saveAppState();
+            generateNewQuestion();
+            generateSpeakingChallenge();
+        }
+
+        function switchExamSubMode(mode, btnEl) {
+            document.querySelectorAll('.exam-mode-btn').forEach(b => {
+                b.className = 'exam-mode-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white text-slate-700 border border-slate-200';
+            });
+            btnEl.className = 'exam-mode-btn shrink-0 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-teal-600 text-white shadow-xs';
+
+            document.querySelectorAll('.exam-sub-view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`exam-view-${mode}`).classList.remove('hidden');
+
+            if (mode === 'speak' && !currentSpeakChallenge) generateSpeakingChallenge();
+            if (mode === 'mistakes') renderMistakeBank();
+            if (mode === 'bookmarks') renderBookmarkList();
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function buildSingleQuestionObject() {
+            const mode = Math.floor(Math.random() * 4);
+            const allBasicKana = [
+                ...KANA_DATA.hiragana.filter(Boolean).map(k => ({ ...k, type: 'Hiragana' })),
+                ...KANA_DATA.katakana.filter(Boolean).map(k => ({ ...k, type: 'Katakana' }))
+            ];
+
+            if (mode === 0) {
+                const shuffled = shuffleArray(allBasicKana);
+                const target = shuffled[0];
+                const distractors = [];
+                for (let i = 1; i < shuffled.length && distractors.length < 3; i++) {
+                    if (shuffled[i].my !== target.my && !distractors.some(d => d.my === shuffled[i].my)) {
+                        distractors.push(shuffled[i]);
+                    }
+                }
+                return {
+                    badge: 'အက္ခရာ စစ်ဆေးခြင်း',
+                    instruction: 'အောက်ပါ ဂျပန်စာလုံး၏ မြန်မာအသံထွက်ကို ရွေးချယ်ပါ-',
+                    prompt: target.char,
+                    promptClass: 'font-jp font-bold text-5xl text-navy-900 my-2',
+                    audioText: target.char,
+                    correctLabel: `${target.my} (${target.romaji})`,
+                    explanation: `"${target.char}" (${target.type}) ၏ အသံထွက်မှာ "${target.my}" (${target.romaji}) ဖြစ်ပါသည်။`,
+                    options: shuffleArray([target, ...distractors]).map(o => ({
+                        label: `${o.my} (${o.romaji})`,
+                        isCorrect: o.char === target.char
+                    }))
+                };
+            } else if (mode === 1) {
+                const shuffled = shuffleArray(allBasicKana);
+                const target = shuffled[0];
+                const distractors = shuffled.slice(1, 4);
+                return {
+                    badge: '🎧 အသံနားထောင် စစ်ဆေးခြင်း',
+                    instruction: 'အသံကို နားထောင်ပြီး မှန်ကန်သော စာလုံးကို ရွေးချယ်ပါ-',
+                    prompt: '🎧 ?',
+                    promptClass: 'font-bold text-4xl text-teal-600 my-2',
+                    audioText: target.char,
+                    correctLabel: `${target.char} (${target.my})`,
+                    explanation: `အသံထွက်မှာ "${target.my}" (${target.romaji}) ဖြစ်ပြီး စာလုံးမှာ "${target.char}" (${target.type}) ဖြစ်ပါသည်။`,
+                    options: shuffleArray([target, ...distractors]).map(o => ({
+                        label: o.char,
+                        isJapanese: true,
+                        isCorrect: o.char === target.char
+                    })),
+                    autoPlay: true
+                };
+            } else if (mode === 2) {
+                const shuffled = shuffleArray(N5_KANJI_DATA);
+                const target = shuffled[0];
+                const distractors = shuffled.slice(1, 4);
+                return {
+                    badge: '日 N5 Kanji စစ်ဆေးခြင်း',
+                    instruction: 'အောက်ပါ Kanji စာလုံး၏ အဓိပ္ပာယ်ကို ရွေးချယ်ပါ-',
+                    prompt: target.kanji,
+                    promptClass: 'font-jp font-bold text-5xl text-navy-900 my-2',
+                    audioText: target.examples[0].reading,
+                    correctLabel: `${target.meaning} — ${target.kun.split(' ')[0]}`,
+                    explanation: `"${target.kanji}" သည် "${target.meaning}" ဖြစ်ပါသည်။ (ဥပမာ: ${target.examples[0].word} = ${target.examples[0].meaning})`,
+                    options: shuffleArray([target, ...distractors]).map(o => ({
+                        label: `${o.meaning} — ${o.kun.split(' ')[0]}`,
+                        isCorrect: o.kanji === target.kanji
+                    }))
+                };
+            } else {
+                const shuffled = shuffleArray(N5_LESSONS);
+                const target = shuffled[0];
+                const distractors = shuffled.slice(1, 4);
+                return {
+                    badge: `📚 ${target.badge}`,
+                    instruction: 'အောက်ပါ Minna no Nihongo N5 ဝါကျ၏ အဓိပ္ပာယ်ကို ရွေးချယ်ပါ-',
+                    prompt: target.jpKanji,
+                    promptClass: 'font-jp font-bold text-lg sm:text-xl text-navy-900 my-2',
+                    audioText: target.speak,
+                    correctLabel: target.myMeaning,
+                    explanation: `"${target.jpKanji}" (${target.myPhonetic}) ၏ အဓိပ္ပာယ်မှာ "${target.myMeaning}" ဖြစ်ပါသည်။`,
+                    options: shuffleArray([target, ...distractors]).map(o => ({
+                        label: o.myMeaning,
+                        isCorrect: o.id === target.id
+                    }))
+                };
+            }
+        }
+
+        function generateNewQuestion() {
+            quizAnswered = false;
+            appState.questionCount++;
+            document.getElementById('quiz-q-number').textContent = `မေးခွန်း #${appState.questionCount}`;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+
+            currentQuizQuestion = buildSingleQuestionObject();
+
+            document.getElementById('quiz-type-badge').textContent = currentQuizQuestion.badge;
+            document.getElementById('quiz-instruction').textContent = currentQuizQuestion.instruction;
+            const promptEl = document.getElementById('quiz-prompt-display');
+            promptEl.className = currentQuizQuestion.promptClass;
+            promptEl.textContent = currentQuizQuestion.prompt;
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            currentQuizQuestion.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `quiz-opt-btn p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-teal-500 active:scale-98 font-bold text-navy-900 transition-all text-center ${
+                    opt.isJapanese ? 'font-jp text-2xl' : 'text-xs sm:text-sm'
+                }`;
+                btn.textContent = opt.label;
+                btn.onclick = () => handleQuizAnswer(opt, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            if (currentQuizQuestion.autoPlay && currentTab === 'quiz') {
+                setTimeout(() => speakJapanese(currentQuizQuestion.audioText), 200);
+            }
+        }
+
+        function playQuizAudio() {
+            if (currentQuizQuestion) speakJapanese(currentQuizQuestion.audioText);
+        }
+
+        function handleQuizAnswer(selectedOpt, clickedBtn) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const feedbackBox = document.getElementById('quiz-feedback');
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-950', 'border-emerald-300', 'bg-rose-50', 'text-rose-950', 'border-rose-300');
+
+            const allBtns = document.querySelectorAll('.quiz-opt-btn');
+            currentQuizQuestion.options.forEach((opt, idx) => {
+                const btn = allBtns[idx];
+                btn.disabled = true;
+                if (opt.isCorrect) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+                }
+            });
+
+            if (selectedOpt.isCorrect) {
+                appState.score += 10;
+                appState.streak += 1;
+                feedbackBox.classList.add('bg-emerald-50', 'text-emerald-950', 'border-emerald-300');
+                feedbackBox.innerHTML = `✅ <strong>မှန်ကန်ပါတယ်! (+10 မှတ်)</strong><br>${currentQuizQuestion.explanation}`;
+            } else {
+                appState.streak = 0;
+                clickedBtn.classList.remove('border-slate-200', 'bg-white');
+                clickedBtn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+                feedbackBox.classList.add('bg-rose-50', 'text-rose-950', 'border-rose-300');
+                feedbackBox.innerHTML = `❌ <strong>မှားယွင်းနေပါတယ်! (အမှားပြန်နွှေးခန်းထဲ သိမ်းဆည်းပြီး)</strong><br>${currentQuizQuestion.explanation}`;
+                addMistakeItem(currentQuizQuestion.prompt, currentQuizQuestion.correctLabel, currentQuizQuestion.explanation);
+            }
+
+            saveAppState();
+            speakJapanese(currentQuizQuestion.audioText);
+        }
+
+        // --- TIMED JLPT N5 MOCK EXAM ---
+        let mockQuestions = [];
+        let mockIdx = 0;
+        let mockScore = 0;
+        let mockSecondsLeft = 600;
+        let mockTimerInterval = null;
+
+        function startMockExam() {
+            if (mockTimerInterval) clearInterval(mockTimerInterval);
+            mockQuestions = Array.from({ length: 20 }, () => buildSingleQuestionObject());
+            mockIdx = 0;
+            mockScore = 0;
+            mockSecondsLeft = 600;
+
+            document.getElementById('mock-start-screen').classList.add('hidden');
+            document.getElementById('mock-result-screen').classList.add('hidden');
+            document.getElementById('mock-active-screen').classList.remove('hidden');
+
+            updateMockTimerDisplay();
+            mockTimerInterval = setInterval(() => {
+                mockSecondsLeft--;
+                updateMockTimerDisplay();
+                if (mockSecondsLeft <= 0) finishMockExam();
+            }, 1000);
+
+            renderMockQuestion();
+        }
+
+        function updateMockTimerDisplay() {
+            const mins = Math.floor(mockSecondsLeft / 60).toString().padStart(2, '0');
+            const secs = (mockSecondsLeft % 60).toString().padStart(2, '0');
+            document.getElementById('mock-timer-text').textContent = `⏱️ ${mins}:${secs}`;
+        }
+
+        function renderMockQuestion() {
+            const q = mockQuestions[mockIdx];
+            document.getElementById('mock-progress-text').textContent = `မေးခွန်း ${mockIdx + 1} / 20`;
+            document.getElementById('mock-q-cat').textContent = q.badge;
+            document.getElementById('mock-q-inst').textContent = q.instruction;
+            document.getElementById('mock-q-prompt').textContent = q.prompt === '🎧 ?' ? `အသံနားထောင်ပါ (${q.audioText})` : q.prompt;
+
+            const optBox = document.getElementById('mock-options');
+            optBox.innerHTML = '';
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'p-3.5 rounded-xl border-2 border-slate-200 hover:border-teal-600 bg-white text-left font-bold text-xs sm:text-sm text-navy-900 active:scale-98 transition-all';
+                btn.textContent = opt.label;
+                btn.onclick = () => {
+                    if (opt.isCorrect) {
+                        mockScore++;
+                    } else {
+                        addMistakeItem(q.prompt, q.correctLabel, q.explanation);
+                    }
+                    mockIdx++;
+                    if (mockIdx < mockQuestions.length) {
+                        renderMockQuestion();
+                    } else {
+                        finishMockExam();
+                    }
+                };
+                optBox.appendChild(btn);
+            });
+        }
+
+        function finishMockExam() {
+            if (mockTimerInterval) clearInterval(mockTimerInterval);
+            document.getElementById('mock-active-screen').classList.add('hidden');
+            document.getElementById('mock-result-screen').classList.remove('hidden');
+
+            const pct = Math.round((mockScore / 20) * 100);
+            let grade = 'C';
+            let title = 'ထပ်မံကြိုးစားပါ! အခြေခံ ပြန်နွှေးရန် လိုအပ်ပါသေးသည်';
+            let advice = 'အမှားပြန်နွှေးခန်း (Mistake Bank) ထဲတွင် မှားခဲ့သော မေးခွန်းများကို ပြန်လေ့ကျင့်ပြီး ထပ်ဖြေကြည့်ပါ။';
+
+            if (pct >= 85) {
+                grade = 'A';
+                title = 'ဂုဏ်ယူပါတယ်! အဆင့် A ဖြင့် ထူးချွန်စွာ အောင်မြင်ပါသည်';
+                advice = 'တကယ့် JLPT N5 စာမေးပွဲကြီးကို ယုံကြည်မှုအပြည့်ဖြင့် ဝင်ရောက်ဖြေဆိုနိုင်ပါပြီ။';
+            } else if (pct >= 65) {
+                grade = 'B';
+                title = 'ကောင်းမွန်ပါတယ်! အဆင့် B ဖြင့် အောင်မြင်ပါသည်';
+                advice = 'Minna no Nihongo သဒ္ဒါနှင့် Kanji အနည်းငယ် ထပ်နွှေးလိုက်လျှင် အဆင့် A ရရှိပါမည်။';
+            }
+
+            appState.score += mockScore * 5;
+            saveAppState();
+
+            document.getElementById('mock-grade-badge').textContent = grade;
+            document.getElementById('mock-grade-title').textContent = title;
+            document.getElementById('mock-score-summary').textContent = `ရမှတ်: ${mockScore} / 20 (${pct}%)`;
+            document.getElementById('mock-grade-advice').textContent = advice;
+        }
+
+        // --- MISTAKE BANK & BOOKMARKS RENDERING ---
+        function renderMistakeBank() {
+            const container = document.getElementById('mistake-list-container');
+            if (appState.mistakes.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs sm:text-sm text-slate-500 border border-slate-200">လက်ရှိတွင် မှားထားသော မေးခွန်း မရှိသေးပါ 🎉</div>`;
+                return;
+            }
+            container.innerHTML = appState.mistakes.map(m => `
+                <div class="bg-white rounded-2xl p-3.5 border border-rose-200 shadow-2xs space-y-1.5">
+                    <div class="font-jp font-bold text-base text-navy-900">❓ ${m.prompt}</div>
+                    <div class="text-xs sm:text-sm font-bold text-emerald-700">✅ အဖြေမှန်: ${m.correctAns}</div>
+                    <div class="text-xs text-slate-600">${m.explanation}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderBookmarkList() {
+            const container = document.getElementById('bookmark-list-container');
+            if (appState.bookmarks.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs sm:text-sm text-slate-500 border border-slate-200">ကြယ်ပွင့် (☆) နှိပ်၍ မှတ်သားထားသော စာလုံး မရှိသေးပါ။</div>`;
+                return;
+            }
+            container.innerHTML = appState.bookmarks.map(b => `
+                <div class="bg-white rounded-2xl p-3.5 border border-amber-200 shadow-2xs flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">${b.type}</span>
+                        <div class="font-jp font-bold text-base text-navy-900 mt-1 truncate">${b.jp}</div>
+                        <div class="text-xs font-bold text-teal-700 truncate">${b.my}</div>
+                        <div class="text-xs text-slate-700 truncate">${b.meaning}</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="speakJapanese('${b.speak}')" class="p-2 rounded-xl bg-navy-900 text-white text-xs">🔊</button>
+                        <button type="button" onclick="removeBookmarkById('${b.id}')" class="p-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function removeBookmarkById(id) {
+            appState.bookmarks = appState.bookmarks.filter(b => b.id !== id);
+            saveAppState();
+            renderBookmarkList();
+        }
+
+        /**
+         * 15. WEB SPEECH RECOGNITION (PRONUNCIATION MIC CHECK ENGINE)
+         */
+        const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognitionInstance = null;
+        let isMicListening = false;
+        let currentMicTarget = null;
+
+        function getEquivalentReadings(char) {
+            const list = [char];
+            const hIdx = KANA_DATA.hiragana.findIndex(k => k && k.char === char);
+            if (hIdx !== -1 && KANA_DATA.katakana[hIdx]) list.push(KANA_DATA.katakana[hIdx].char);
+            const kIdx = KANA_DATA.katakana.findIndex(k => k && k.char === char);
+            if (kIdx !== -1 && KANA_DATA.hiragana[kIdx]) list.push(KANA_DATA.hiragana[kIdx].char);
+
+            const kanaToKanjiMap = {
+                'あ': ['亜'], 'い': ['胃', '意'], 'え': ['絵'], 'お': ['尾'],
+                'か': ['蚊'], 'き': ['木', '気'], 'く': ['九'], 'け': ['毛'], 'こ': ['子'],
+                'さ': ['差'], 'し': ['四', '市'], 'す': ['酢'], 'せ': ['背'],
+                'た': ['田'], 'ち': ['血', '地'], 'て': ['手'], 'と': ['戸'],
+                'な': ['名'], 'に': ['二', '荷'], 'ね': ['根'], 'の': ['野'],
+                'は': ['歯', '葉'], 'ひ': ['日', '火'], 'ふ': ['譜'], 'へ': ['辺'], 'ほ': ['帆'],
+                'ま': ['間'], 'み': ['実', '見'], 'め': ['目'], 'も': ['藻'],
+                'や': ['矢'], 'ゆ': ['湯'], 'よ': ['夜'], 'わ': ['輪', '和']
+            };
+            const baseHira = list.find(c => kanaToKanjiMap[c]);
+            if (baseHira) list.push(...kanaToKanjiMap[baseHira]);
+            return list;
+        }
+
+        function normalizeJapaneseText(str) {
+            if (!str) return '';
+            return str
+                .replace(/[\s。、！？!?・()（）「」—\-]/g, '')
+                .replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60))
+                .trim();
+        }
+
+        function calculateSimilarityScore(spokenRaw, acceptedList) {
+            const spokenNorm = normalizeJapaneseText(spokenRaw);
+            if (!spokenNorm) return 0;
+
+            let bestScore = 0;
+            for (const target of acceptedList) {
+                const targetNorm = normalizeJapaneseText(target);
+                if (!targetNorm) continue;
+                if (spokenNorm === targetNorm || spokenRaw.includes(target) || spokenNorm.includes(targetNorm)) {
+                    return 100;
+                }
+                const m = spokenNorm.length;
+                const n = targetNorm.length;
+                const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+                for (let i = 0; i <= m; i++) dp[i][0] = i;
+                for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+                for (let i = 1; i <= m; i++) {
+                    for (let j = 1; j <= n; j++) {
+                        const cost = spokenNorm[i - 1] === targetNorm[j - 1] ? 0 : 1;
+                        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+                    }
+                }
+                const maxLen = Math.max(m, n);
+                const sim = Math.max(0, Math.round(((maxLen - dp[m][n]) / maxLen) * 100));
+                if (sim > bestScore) bestScore = sim;
+            }
+            return bestScore;
+        }
+
+        function startJapaneseSpeechRecognition(onResultCb, onErrorCb, onEndCb) {
+            if (!SpeechRecognitionAPI) {
+                onErrorCb('သင့်ဖုန်း Browser တွင် အသံဖမ်းစနစ် (Speech Recognition) မပံ့ပိုးပါ။ Google Chrome ဖြင့် ဖွင့်သုံးပါ။');
+                return;
+            }
+            if (recognitionInstance && isMicListening) {
+                try { recognitionInstance.stop(); } catch (e) {}
+            }
+            stopAudio();
+
+            try {
+                recognitionInstance = new SpeechRecognitionAPI();
+                recognitionInstance.lang = 'ja-JP';
+                recognitionInstance.interimResults = false;
+                recognitionInstance.maxAlternatives = 3;
+                isMicListening = true;
+
+                recognitionInstance.onresult = (event) => {
+                    isMicListening = false;
+                    const transcripts = [];
+                    for (let i = 0; i < event.results[0].length; i++) {
+                        transcripts.push(event.results[0][i].transcript);
+                    }
+                    onResultCb(transcripts);
+                };
+
+                recognitionInstance.onerror = (event) => {
+                    isMicListening = false;
+                    let msg = 'အသံဖမ်းယူရာတွင် အခက်အခဲရှိနေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။';
+                    if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                        msg = 'မိုက်ခရိုဖုန်း အသုံးပြုခွင့် (Permission) ပိတ်ထားပါသည်။ https:// သို့မဟုတ် http://localhost:8080 ဖြင့် ဖွင့်ပြီး Allow နှိပ်ပေးပါ။';
+                    } else if (event.error === 'no-speech') {
+                        msg = 'အသံမကြားရပါ။ မိုက်ခရိုဖုန်းခလုတ်ကို နှိပ်ပြီး ကျယ်ကျယ်လောင်လောင် ပြန်ပြောကြည့်ပါ။';
+                    } else if (event.error === 'network') {
+                        msg = 'အင်တာနက် ချိတ်ဆက်မှု လိုအပ်ပါသည်။ အင်တာနက်ဖွင့်ပြီး ပြန်စမ်းကြည့်ပါ။';
+                    }
+                    onErrorCb(msg);
+                };
+
+                recognitionInstance.onend = () => {
+                    isMicListening = false;
+                    if (onEndCb) onEndCb();
+                };
+
+                recognitionInstance.start();
+            } catch (err) {
+                isMicListening = false;
+                onErrorCb('မိုက်ခရိုဖုန်း စတင်၍မရပါ။ Google Chrome ဖြင့် ဖွင့်ကြည့်ပါ။');
+            }
+        }
+
+        function openMicModal(targetObj) {
+            currentMicTarget = targetObj;
+            document.getElementById('mic-target-jp').textContent = targetObj.jp;
+            document.getElementById('mic-target-my').textContent = targetObj.myPhonetic;
+            document.getElementById('mic-target-meaning').textContent = targetObj.meaning;
+            document.getElementById('modal-mic-result-box').classList.add('hidden');
+            resetModalMicButtonUI();
+            document.getElementById('mic-modal').classList.remove('hidden');
+        }
+
+        function closeMicModal() {
+            if (recognitionInstance && isMicListening) {
+                try { recognitionInstance.stop(); } catch (e) {}
+            }
+            isMicListening = false;
+            document.getElementById('mic-modal').classList.add('hidden');
+        }
+
+        function playMicTargetAudio() {
+            if (currentMicTarget) speakJapanese(currentMicTarget.speakText);
+        }
+
+        function resetModalMicButtonUI() {
+            const btn = document.getElementById('modal-mic-action-btn');
+            const status = document.getElementById('modal-mic-status');
+            const label = document.getElementById('modal-mic-btn-label');
+
+            btn.classList.remove('mic-listening-pulse');
+            label.textContent = 'စပြောမယ်';
+            status.textContent = 'မိုက်ခရိုဖုန်းခလုတ်ကို နှိပ်ပြီး ဂျပန်လို အသံထွက်ကြည့်ပါ';
+            status.className = 'text-xs sm:text-sm font-bold text-slate-700 text-center';
+        }
+
+        function toggleModalMicRecognition() {
+            if (isMicListening) {
+                try { recognitionInstance.stop(); } catch (e) {}
+                resetModalMicButtonUI();
+                return;
+            }
+
+            const btn = document.getElementById('modal-mic-action-btn');
+            const status = document.getElementById('modal-mic-status');
+            const label = document.getElementById('modal-mic-btn-label');
+            document.getElementById('modal-mic-result-box').classList.add('hidden');
+
+            btn.classList.add('mic-listening-pulse');
+            label.textContent = 'နားထောင်နေ...';
+            status.textContent = '🔴 အသံဖမ်းနေပါသည်... ဂျပန်လို ရွတ်ဆိုပါ';
+            status.className = 'text-xs sm:text-sm font-bold text-rose-600 text-center';
+
+            startJapaneseSpeechRecognition(
+                (transcripts) => {
+                    resetModalMicButtonUI();
+                    let bestTranscript = transcripts[0];
+                    let bestScore = 0;
+                    transcripts.forEach(t => {
+                        const sc = calculateSimilarityScore(t, currentMicTarget.acceptedList);
+                        if (sc >= bestScore) { bestScore = sc; bestTranscript = t; }
+                    });
+                    displayModalMicResult(bestTranscript, bestScore);
+                },
+                (errMsg) => {
+                    resetModalMicButtonUI();
+                    status.textContent = `⚠️ ${errMsg}`;
+                    status.className = 'text-xs font-bold text-rose-700 text-center leading-relaxed';
+                },
+                () => { if (isMicListening) resetModalMicButtonUI(); }
+            );
+        }
+
+        function displayModalMicResult(transcript, score) {
+            const box = document.getElementById('modal-mic-result-box');
+            const accBadge = document.getElementById('modal-mic-accuracy');
+            const transEl = document.getElementById('modal-mic-transcript');
+            const fbEl = document.getElementById('modal-mic-feedback');
+
+            box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-amber-50', 'border-amber-300', 'bg-rose-50', 'border-rose-300');
+            accBadge.classList.remove('bg-emerald-600', 'text-white', 'bg-amber-500', 'bg-rose-600');
+
+            transEl.textContent = transcript;
+            accBadge.textContent = `${score}%`;
+
+            if (score >= 80) {
+                box.classList.add('bg-emerald-50', 'border-emerald-300');
+                accBadge.classList.add('bg-emerald-600', 'text-white');
+                fbEl.className = 'text-xs sm:text-sm font-bold text-emerald-900';
+                fbEl.textContent = '🎉 အရမ်းကောင်းပါတယ်! သင့်ဂျပန်အသံထွက် မှန်ကန်ပီသပါသည်။';
+            } else if (score >= 50) {
+                box.classList.add('bg-amber-50', 'border-amber-300');
+                accBadge.classList.add('bg-amber-500', 'text-white');
+                fbEl.className = 'text-xs sm:text-sm font-bold text-amber-900';
+                fbEl.textContent = '👍 နီးစပ်ပါပြီ! နမူနာအသံကို ပြန်နားထောင်ပြီး တစ်ခေါက်ထပ်ကြိုးစားကြည့်ပါ။';
+            } else {
+                box.classList.add('bg-rose-50', 'border-rose-300');
+                accBadge.classList.add('bg-rose-600', 'text-white');
+                fbEl.className = 'text-xs sm:text-sm font-bold text-rose-900';
+                fbEl.textContent = '🔄 အသံထွက် ကွဲလွဲနေပါသေးသည်။ နမူနာအသံကို နားထောင်ပြီး ပြန်ရွတ်ကြည့်ပါ။';
+            }
+        }
+
+        function generateSpeakingChallenge() {
+            appState.speakCount++;
+            document.getElementById('speak-q-number').textContent = `စိန်ခေါ်မှု #${appState.speakCount}`;
+            document.getElementById('inline-speak-result').classList.add('hidden');
+
+            const pool = [
+                ...N5_LESSONS.map(l => ({
+                    jp: l.jp,
+                    speak: l.speak,
+                    accepted: [l.speak, l.jp, l.jpKanji],
+                    my: l.myPhonetic,
+                    meaning: l.myMeaning
+                })),
+                ...N5_KANJI_DATA.slice(0, 15).map(k => ({
+                    jp: `${k.examples[0].word} (${k.examples[0].reading})`,
+                    speak: k.examples[0].reading,
+                    accepted: [k.examples[0].word, k.examples[0].reading],
+                    my: k.examples[0].my,
+                    meaning: k.examples[0].meaning
+                }))
+            ];
+
+            currentSpeakChallenge = pool[Math.floor(Math.random() * pool.length)];
+            document.getElementById('speak-challenge-jp').textContent = currentSpeakChallenge.jp;
+            document.getElementById('speak-challenge-my').textContent = currentSpeakChallenge.my;
+            document.getElementById('speak-challenge-meaning').textContent = `(${currentSpeakChallenge.meaning})`;
+        }
+
+        function playSpeakChallengeAudio() {
+            if (currentSpeakChallenge) speakJapanese(currentSpeakChallenge.speak);
+        }
+
+        function triggerInlineSpeakingChallenge() {
+            if (!currentSpeakChallenge) generateSpeakingChallenge();
+
+            const btn = document.getElementById('inline-mic-btn');
+            const status = document.getElementById('inline-mic-status');
+            const resultBox = document.getElementById('inline-speak-result');
+
+            if (isMicListening) {
+                try { recognitionInstance.stop(); } catch (e) {}
+                btn.classList.remove('mic-listening-pulse');
+                status.textContent = 'မိုက်ခရိုဖုန်းခလုတ်ကို နှိပ်ပြီး ဂျပန်လို ရွတ်ဆိုပါ';
+                return;
+            }
+
+            resultBox.classList.add('hidden');
+            btn.classList.add('mic-listening-pulse');
+            status.textContent = '🔴 အသံဖမ်းနေပါသည်... ဂျပန်လို ရွတ်ဆိုပါ';
+            status.className = 'text-xs font-bold text-rose-600 text-center';
+
+            startJapaneseSpeechRecognition(
+                (transcripts) => {
+                    btn.classList.remove('mic-listening-pulse');
+                    status.textContent = 'မိုက်ခရိုဖုန်းခလုတ်ကို နှိပ်ပြီး ဂျပန်လို ရွတ်ဆိုပါ';
+                    status.className = 'text-xs font-bold text-slate-600 text-center';
+
+                    let bestTranscript = transcripts[0];
+                    let bestScore = 0;
+                    transcripts.forEach(t => {
+                        const sc = calculateSimilarityScore(t, currentSpeakChallenge.accepted);
+                        if (sc >= bestScore) { bestScore = sc; bestTranscript = t; }
+                    });
+
+                    resultBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-950', 'bg-rose-50', 'border-rose-300', 'text-rose-950');
+                    if (bestScore >= 75) {
+                        appState.score += 15;
+                        appState.streak += 1;
+                        saveAppState();
+                        resultBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-950');
+                        resultBox.innerHTML = `✅ <strong>အောင်မြင်ပါတယ်! (+15 မှတ်) — တိကျမှု ${bestScore}%</strong><br>သင်ရွတ်ဆိုခဲ့သော အသံ: <span class="font-jp font-bold text-base">${bestTranscript}</span>`;
+                    } else {
+                        appState.streak = 0;
+                        saveAppState();
+                        resultBox.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-950');
+                        resultBox.innerHTML = `❌ <strong>ထပ်မံကြိုးစားပါ (တိကျမှု ${bestScore}%)</strong><br>သင်ရွတ်ဆိုခဲ့သော အသံ: <span class="font-jp font-bold text-base">${bestTranscript}</span><br>နမူနာအသံကို နားထောင်ပြီး ပြန်ပြောကြည့်ပါ။`;
+                    }
+                },
+                (errMsg) => {
+                    btn.classList.remove('mic-listening-pulse');
+                    status.textContent = `⚠️ ${errMsg}`;
+                    status.className = 'text-xs font-bold text-rose-700 text-center leading-relaxed';
+                },
+                () => { btn.classList.remove('mic-listening-pulse'); }
+            );
+        }
+
+        /**
+         * 16. INITIALIZE APPLICATION IMMEDIATELY ON DOM CONTENT LOADED
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAppState();
+            updateDetailCard(selectedKanaObj);
+            renderKanaGrid();
+            renderKanjiCards('all');
+            initHandwritingPad();
+            renderLessons('all');
+            renderReadingPassages();
+            renderListeningDialogues();
+            generateNewQuestion();
+            generateSpeakingChallenge();
+            renderMistakeBank();
+            renderBookmarkList();
+        });
+    </script>
+</body>
+</html>
